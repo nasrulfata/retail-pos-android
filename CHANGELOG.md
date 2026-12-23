@@ -2,6 +2,14 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [0.7.0] - Phase 7: Backup, Restore, Audit Log & Store Settings (2026-12-23)
+
+### Added
+- **Local Backup & Restore (`backup`)**: `BackupService` performing `PRAGMA wal_checkpoint(TRUNCATE)`, packaging `retail_pos.db` + `metadata.json` (`schema_version`, `sha256_checksum`, `device_id`) into `.rposbackup` archives, validating integrity before restore, and creating automatic pre-restore safety backups.
+- **Store, Payment & Security Settings (`settings`)**: `StoreSettingsPage` for store profile, receipt header/footer, default tax %, bank/QRIS manual info, auto-lock timeout, auto-backup toggle, and Owner-only negative stock policy.
+- **Audit Log Viewer**: `AuditLogsPage` with action filter and user attribution (`audit_logs.view` RBAC).
+- Added unit and widget tests for Phase 7 (`backup_and_settings_test.dart`, `settings_and_backup_widget_test.dart`).
+
 ## [0.6.0] - Phase 6: Reports & PDF/Excel Export (2026-12-23)
 
 ### Added

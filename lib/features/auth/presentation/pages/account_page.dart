@@ -133,6 +133,42 @@ class AccountPage extends ConsumerWidget {
                 ],
                 if (PermissionGuard.hasPermission(
                   user,
+                  PermissionCode.settingsManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.store_outlined),
+                    title: const Text('Pengaturan Toko & Pembayaran'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/settings'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.backupRestore,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.backup_outlined),
+                    title: const Text('Backup & Restore Database'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/backup'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.auditLogsView,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: const Text('Audit Log Aktivitas'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/audit-logs'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
                   PermissionCode.usersManage,
                 )) ...[
                   const Divider(height: 1),

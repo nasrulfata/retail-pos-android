@@ -8,6 +8,7 @@ import 'package:retail_pos/features/auth/presentation/pages/lock_screen_page.dar
 import 'package:retail_pos/features/auth/presentation/pages/login_page.dart';
 import 'package:retail_pos/features/auth/presentation/pages/setup_owner_page.dart';
 import 'package:retail_pos/features/auth/presentation/providers/auth_provider.dart';
+import 'package:retail_pos/features/backup/presentation/pages/backup_page.dart';
 import 'package:retail_pos/features/cash_shift/presentation/pages/shift_page.dart';
 import 'package:retail_pos/features/categories/presentation/pages/categories_page.dart';
 import 'package:retail_pos/features/customers/presentation/pages/customers_page.dart';
@@ -19,6 +20,8 @@ import 'package:retail_pos/features/products/presentation/pages/products_page.da
 import 'package:retail_pos/features/purchases/presentation/pages/purchases_page.dart';
 import 'package:retail_pos/features/reports/presentation/pages/reports_page.dart';
 import 'package:retail_pos/features/returns/presentation/pages/returns_page.dart';
+import 'package:retail_pos/features/settings/presentation/pages/audit_logs_page.dart';
+import 'package:retail_pos/features/settings/presentation/pages/store_settings_page.dart';
 import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
 import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
 import 'package:retail_pos/features/users/presentation/pages/users_page.dart';
@@ -103,6 +106,27 @@ final routerProvider = Provider<GoRouter>((ref) {
               !PermissionGuard.hasPermission(
                 authState.currentUser,
                 PermissionCode.reportsView,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/settings' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.settingsManage,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/backup' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.backupRestore,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/audit-logs' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.auditLogsView,
               )) {
             return '/dashboard';
           }
@@ -220,6 +244,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/reports',
             builder: (context, state) => const ReportsPage(),
+          ),
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const StoreSettingsPage(),
+          ),
+          GoRoute(
+            path: '/backup',
+            builder: (context, state) => const BackupPage(),
+          ),
+          GoRoute(
+            path: '/audit-logs',
+            builder: (context, state) => const AuditLogsPage(),
           ),
           GoRoute(
             path: '/users',
