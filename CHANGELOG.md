@@ -2,6 +2,15 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [0.4.0] - Phase 4: Thermal Printer ESC/POS (2026-12-23)
+
+### Added
+- **Thermal Printer Abstraction (`printer`)**: Transport layer separating Bluetooth Classic SPP (Android native `ThermalPrinterHandler`), USB Host/OTG (`UsbManager`), and LAN TCP/IP (`Socket`).
+- **ESC/POS Generator & Templates**: 58mm & 80mm receipt templates for Sales, Shift Reports, and Test Print with left/center/right alignment, Rupiah formatting, and auto-cut.
+- **Print Job Queue & Reprint**: Persistent `print_jobs` (`pending`/`success`/`failed`) with retry support, Print Preview dialog, and Reprint from POS history without creating new transactions.
+- **MLKit Barcode Fix**: Added `com.google.mlkit.vision.DEPENDENCIES=barcode` in `AndroidManifest.xml` and preserved native Kotlin files during CI builds.
+- Added unit and widget tests for Phase 4 (`esc_pos_and_printer_test.dart`, `printer_page_widget_test.dart`).
+
 ## [0.3.0] - Phase 3: POS & Cash Shift (2026-12-23)
 
 ### Added

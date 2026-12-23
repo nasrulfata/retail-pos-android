@@ -13,6 +13,7 @@ import 'package:retail_pos/features/categories/presentation/pages/categories_pag
 import 'package:retail_pos/features/customers/presentation/pages/customers_page.dart';
 import 'package:retail_pos/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:retail_pos/features/pos/presentation/pages/pos_page.dart';
+import 'package:retail_pos/features/printer/presentation/pages/printer_settings_page.dart';
 import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
 import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
 import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
@@ -59,6 +60,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               !PermissionGuard.hasPermission(
                 authState.currentUser,
                 PermissionCode.shiftManageOwn,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/printers' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.printerManage,
               )) {
             return '/dashboard';
           }
@@ -156,6 +164,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/suppliers',
             builder: (context, state) => const SuppliersPage(),
+          ),
+          GoRoute(
+            path: '/printers',
+            builder: (context, state) => const PrinterSettingsPage(),
           ),
           GoRoute(
             path: '/users',

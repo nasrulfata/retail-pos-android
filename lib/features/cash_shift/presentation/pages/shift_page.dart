@@ -7,6 +7,7 @@ import 'package:retail_pos/features/auth/domain/entities/user_entity.dart';
 import 'package:retail_pos/features/auth/presentation/providers/auth_provider.dart';
 import 'package:retail_pos/features/cash_shift/domain/entities/cash_shift_entity.dart';
 import 'package:retail_pos/features/cash_shift/presentation/providers/cash_shift_provider.dart';
+import 'package:retail_pos/features/printer/presentation/providers/printer_provider.dart';
 import 'package:retail_pos/shared/widgets/state_views.dart';
 
 class ShiftPage extends ConsumerWidget {
@@ -103,6 +104,22 @@ class ShiftPage extends ConsumerWidget {
                           user,
                           summary,
                         ),
+                onPrintShift: () async {
+                  final res = await ref
+                      .read(printServiceProvider)
+                      .printShiftReceipt(summary: summary);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          res.success
+                              ? 'Laporan shift dikirim ke printer.'
+                              : 'Gagal cetak: ${res.errorMessage}',
+                        ),
+                      ),
+                    );
+                  }
+                },
               );
             },
           ),
@@ -394,12 +411,14 @@ class _ActiveShiftCard extends StatelessWidget {
     this.onCashIn,
     this.onCashOut,
     this.onCloseShift,
+    this.onPrintShift,
   });
 
   final ShiftSummaryEntity summary;
   final VoidCallback? onCashIn;
   final VoidCallback? onCashOut;
   final VoidCallback? onCloseShift;
+  final VoidCallback? onPrintShift;
 
   @override
   Widget build(BuildContext context) {
@@ -461,6 +480,11 @@ class _ActiveShiftCard extends StatelessWidget {
                   onPressed: onCloseShift,
                   icon: const Icon(Icons.lock_outline),
                   label: const Text('Tutup Shift'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: onPrintShift,
+                  icon: const Icon(Icons.print_outlined),
+                  label: const Text('Cetak'),
                 ),
               ],
             ),

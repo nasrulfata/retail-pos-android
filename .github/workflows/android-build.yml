@@ -31,9 +31,12 @@ jobs:
       - name: Sync Android platform files with Flutter SDK
         run: |
           cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
+          mkdir -p /tmp/kotlin_src
+          cp -r android/app/src/main/kotlin/* /tmp/kotlin_src/
           rm -rf android
           flutter create --platforms=android --org com.retailpos --project-name retail_pos .
           cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp -r /tmp/kotlin_src/* android/app/src/main/kotlin/
           rm -f test/widget_test.dart
 
       - name: Install dependencies

@@ -13,6 +13,7 @@ import 'package:retail_pos/features/customers/presentation/providers/partners_pr
 import 'package:retail_pos/features/pos/domain/entities/pos_entities.dart';
 import 'package:retail_pos/features/pos/presentation/providers/pos_provider.dart';
 import 'package:retail_pos/features/pos/presentation/widgets/payment_dialog.dart';
+import 'package:retail_pos/features/printer/presentation/providers/printer_provider.dart';
 import 'package:retail_pos/features/products/domain/entities/product_entity.dart';
 import 'package:retail_pos/features/products/presentation/providers/products_provider.dart';
 import 'package:retail_pos/features/products/presentation/widgets/barcode_scanner_sheet.dart';
@@ -148,6 +149,28 @@ class _PosPageState extends ConsumerState<PosPage> {
             ],
           ),
           actions: [
+            TextButton.icon(
+              onPressed: () async {
+                final res =
+                    await ref.read(printServiceProvider).printSaleReceipt(
+                          sale: sale,
+                          cashierName: actor.fullName,
+                        );
+                if (ctx.mounted) {
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        res.success
+                            ? 'Struk dikirim ke printer.'
+                            : 'Gagal cetak: ${res.errorMessage}',
+                      ),
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.print_outlined),
+              label: const Text('Cetak Struk'),
+            ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Selesai'),
@@ -193,6 +216,63 @@ class _PosPageState extends ConsumerState<PosPage> {
         );
       }
     }
+  }
+
+  Future<void> _showRecentReceiptsSheet() async {
+    final sales =
+        await ref.read(posRepositoryProvider).getRecentCompletedSales(limit: 20);
+    final actor = ref.read(authProvider).currentUser;
+    if (!mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => sales.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.all(24),
+              child: EmptyStateView(
+                icon: Icons.receipt_long_outlined,
+                title: 'Belum ada transaksi selesai',
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: sales.length,
+              itemBuilder: (_, idx) {
+                final s = sales[idx];
+                return Card(
+                  child: ListTile(
+                    title: Text(s.invoiceNumber),
+                    subtitle: Text(
+                      '${CurrencyFormatter.formatIdr(s.totalAmount)} • ${DateTimeHelper.formatDateTime(s.completedAt ?? s.createdAt)}',
+                    ),
+                    trailing: TextButton.icon(
+                      icon: const Icon(Icons.print_outlined),
+                      label: const Text('Reprint'),
+                      onPressed: () async {
+                        final res = await ref
+                            .read(printServiceProvider)
+                            .printSaleReceipt(
+                              sale: s,
+                              cashierName: actor?.fullName ?? 'Kasir',
+                            );
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                res.success
+                                    ? 'Reprint berhasil.'
+                                    : 'Reprint gagal: ${res.errorMessage}',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
   }
 
   Future<void> _showHeldSalesSheet() async {
@@ -279,6 +359,11 @@ class _PosPageState extends ConsumerState<PosPage> {
               icon: const Icon(Icons.pause_circle_outline),
               onPressed: _showHeldSalesSheet,
             ),
+          ),
+          IconButton(
+            tooltip: 'Riwayat & Reprint Struk',
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: _showRecentReceiptsSheet,
           ),
         ],
       ),

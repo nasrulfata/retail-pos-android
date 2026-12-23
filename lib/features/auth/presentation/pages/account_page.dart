@@ -69,6 +69,18 @@ class AccountPage extends ConsumerWidget {
                 ],
                 if (PermissionGuard.hasPermission(
                   user,
+                  PermissionCode.printerManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.print_outlined),
+                    title: const Text('Pengaturan Printer ESC/POS'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/printers'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
                   PermissionCode.usersManage,
                 )) ...[
                   const Divider(height: 1),
