@@ -11,8 +11,7 @@ import 'package:retail_pos/features/settings/presentation/pages/audit_logs_page.
 import 'package:retail_pos/features/settings/presentation/pages/store_settings_page.dart';
 
 void main() {
-  testWidgets('StoreSettingsPage, BackupPage, and AuditLogsPage render cleanly',
-      (tester) async {
+  testWidgets('StoreSettingsPage renders cleanly', (tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
 
@@ -24,6 +23,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Pengaturan Toko & Pembayaran'), findsOneWidget);
+  });
+
+  testWidgets('BackupPage renders cleanly', (tester) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -37,6 +41,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Backup & Restore Lokal'), findsOneWidget);
     expect(find.text('Backup Sekarang'), findsOneWidget);
+  });
+
+  testWidgets('AuditLogsPage renders cleanly', (tester) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
 
     await tester.pumpWidget(
       ProviderScope(
