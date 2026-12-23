@@ -14,7 +14,8 @@ abstract final class CurrencyFormatter {
     decimalDigits: 0,
   );
 
-  static final NumberFormat _numberFormat = NumberFormat.decimalPattern('id_ID');
+  static final NumberFormat _numberFormat =
+      NumberFormat.decimalPattern('id_ID');
 
   static String formatIdr(int amount) => _idrFormat.format(amount);
 

@@ -124,7 +124,9 @@ class LocalUserRepository implements UserRepository {
             roleId: roleId,
             passwordHash: PasswordHasher.hash(password),
             pinHash: Value(
-              (pin != null && pin.isNotEmpty) ? PasswordHasher.hash(pin) : null,
+              (pin != null && pin.isNotEmpty)
+                  ? PasswordHasher.hash(pin)
+                  : null,
             ),
             isActive: const Value(true),
             createdAt: now,

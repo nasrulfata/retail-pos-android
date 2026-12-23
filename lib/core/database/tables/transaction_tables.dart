@@ -13,7 +13,8 @@ class Sales extends Table {
   TextColumn get invoiceNumber => text().unique()();
   TextColumn get shiftId => text().nullable().references(CashShifts, #id)();
   TextColumn get cashierId => text().references(Users, #id)();
-  TextColumn get customerId => text().nullable().references(Customers, #id)();
+  TextColumn get customerId =>
+      text().nullable().references(Customers, #id)();
   TextColumn get status => text()(); // draft, held, completed, voided
   IntColumn get subtotal => integer().withDefault(const Constant(0))();
   IntColumn get discountAmount => integer().withDefault(const Constant(0))();

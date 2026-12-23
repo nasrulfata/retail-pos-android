@@ -7,8 +7,9 @@ import 'package:retail_pos/core/services/core_providers.dart';
 import 'package:retail_pos/features/auth/presentation/pages/login_page.dart';
 
 void main() {
-  testWidgets('LoginPage renders Password and PIN tabs and validates empty input',
-      (tester) async {
+  testWidgets(
+    'LoginPage renders Password and PIN tabs and validates empty input',
+    (tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
 

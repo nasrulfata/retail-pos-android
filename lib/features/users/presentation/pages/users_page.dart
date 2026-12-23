@@ -111,7 +111,9 @@ class UsersPage extends ConsumerWidget {
                 children: [
                   TextFormField(
                     controller: fullNameCtrl,
-                    decoration: const InputDecoration(labelText: 'Nama Lengkap'),
+                    decoration: const InputDecoration(
+                      labelText: 'Nama Lengkap',
+                    ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),

@@ -18,7 +18,10 @@ final class AuthenticationFailure extends AppFailure {
 }
 
 final class PermissionDeniedFailure extends AppFailure {
-  const PermissionDeniedFailure(super.message, {super.code = 'PERMISSION_DENIED'});
+  const PermissionDeniedFailure(
+    super.message, {
+    super.code = 'PERMISSION_DENIED',
+  });
 }
 
 final class DatabaseFailure extends AppFailure {

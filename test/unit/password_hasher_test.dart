@@ -25,7 +25,10 @@ void main() {
     test('returns false for malformed or empty stored hash', () {
       expect(PasswordHasher.verify('123456', ''), isFalse);
       expect(PasswordHasher.verify('123456', 'invalid_format'), isFalse);
-      expect(PasswordHasher.verify('', 'pbkdf2_sha256\$10000\$abc\$def'), isFalse);
+      expect(
+        PasswordHasher.verify('', 'pbkdf2_sha256\$10000\$abc\$def'),
+        isFalse,
+      );
     });
   });
 }
