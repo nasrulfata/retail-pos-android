@@ -34,14 +34,18 @@ jobs:
         with:
           gradle-version: "8.4"
 
+      - name: Install dependencies
+        run: flutter pub get
+
       - name: Ensure Gradle wrapper exists
         run: |
+          if [ ! -f android/local.properties ]; then
+            FLUTTER_ROOT_DIR="$(dirname "$(dirname "$(which flutter)")")"
+            echo "flutter.sdk=$FLUTTER_ROOT_DIR" > android/local.properties
+          fi
           if [ ! -f android/gradlew ]; then
             cd android && gradle wrapper --gradle-version 8.4
           fi
-
-      - name: Install dependencies
-        run: flutter pub get
 
       - name: Generate Drift code
         run: dart run build_runner build --delete-conflicting-outputs
