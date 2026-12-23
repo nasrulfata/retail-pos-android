@@ -2,6 +2,12 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [1.0.0] - Production Release (2026-12-23)
+
+### Added
+- **End-to-End Integration Test (`integration_test/app_flow_test.dart`)**: Verifies the full offline business flow from Owner Setup, Master Data, Purchase (Moving Weighted Average HPP), Shift Open, POS Split-Payment Checkout, Sales Return, Shift Close, Comprehensive Reports + PDF/Excel Export, to Backup & Safe Restore.
+- **Documentation & Release Readiness**: Finalized `PROJECT_PLAN.md`, `CHANGELOG.md`, and `v1.0.0` release tag configuration for automated GitHub Releases (`android-release.yml`).
+
 ## [0.7.0] - Phase 7: Backup, Restore, Audit Log & Store Settings (2026-12-23)
 
 ### Added

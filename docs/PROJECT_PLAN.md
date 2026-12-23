@@ -11,7 +11,7 @@ Membangun aplikasi kasir Android profesional yang 100% offline-first untuk toko 
 | **Phase 2** | **Master Data** | CRUD Produk, Kategori, Satuan, Multi-Barcode, Varian, Pelanggan, Supplier, Import/Export Excel/CSV | ✅ Done |
 | **Phase 3** | **POS & Shift** | Halaman Kasir (Smartphone & Tablet), Keranjang, Diskon, Pajak, Hold/Resume, Split Payment, Atomic Transaction, Shift Kasir (Open/Active/Close) | ✅ Done |
 | **Phase 4** | **Printer Thermal** | Abstraksi Printer, Bluetooth, USB OTG, LAN TCP/IP, ESC/POS 58mm & 80mm, Print Job Queue, Test Print, Reprint | ✅ Done |
-| **Phase 5** | **Inventory & Retur** | Pembelian, Mutasi Stok, Moving Weighted Average HPP, Stock Opname, Retur Penjualan/Pembelian, Void Reversal | 🔄 Next |
-| **Phase 6** | **Report & Analytics** | Laporan Penjualan, Laba Kotor, Produk Terlaris/Tidak Laku, Shift, Performa Kasir, Export PDF & Excel | ⏳ Pending |
-| **Phase 7** | **System & Backup** | Backup & Restore (SAF, Checksum SHA-256, Pre-restore backup), Audit Log Viewer, Store Settings, Security Review | ⏳ Pending |
-| **Phase 8** | **Release v1.0.0** | Full Integration Testing, Performance Profiling, Signed Release APK & AAB via GitHub Actions, GitHub Release | ⏳ Pending |
+| **Phase 5** | **Inventory & Retur** | Pembelian, Mutasi Stok, Moving Weighted Average HPP, Stock Opname, Retur Penjualan/Pembelian, Void Reversal | ✅ Done |
+| **Phase 6** | **Report & Analytics** | Laporan Penjualan, Laba Kotor, Produk Terlaris/Tidak Laku, Shift, Performa Kasir, Export PDF & Excel | ✅ Done |
+| **Phase 7** | **System & Backup** | Backup & Restore (SAF, Checksum SHA-256, Pre-restore backup), Audit Log Viewer, Store Settings, Security Review | ✅ Done |
+| **Phase 8** | **Release v1.0.0** | Full Integration Testing, Performance Profiling, Signed Release APK & AAB via GitHub Actions, GitHub Release | ✅ Done |
