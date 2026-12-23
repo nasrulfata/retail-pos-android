@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retail_pos/core/database/app_database.dart';
 import 'package:retail_pos/core/services/core_providers.dart';
+import 'package:retail_pos/features/backup/domain/entities/backup_entities.dart';
 import 'package:retail_pos/features/backup/presentation/pages/backup_page.dart';
+import 'package:retail_pos/features/backup/presentation/providers/backup_provider.dart';
 import 'package:retail_pos/features/settings/presentation/pages/audit_logs_page.dart';
 import 'package:retail_pos/features/settings/presentation/pages/store_settings_page.dart';
 
@@ -25,7 +27,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          localBackupsProvider.overrideWith((ref) async => <BackupRecord>[]),
+        ],
         child: const MaterialApp(home: BackupPage()),
       ),
     );
