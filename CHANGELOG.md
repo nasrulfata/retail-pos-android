@@ -2,6 +2,16 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [0.2.0] - Phase 2: Master Data (2026-12-23)
+
+### Added
+- **Categories & Units**: Full offline CRUD with unique unit code validation and RBAC enforcement.
+- **Products, Multi-Barcode & Variants**: Full CRUD with unique SKU/barcode validation, local product image storage, product variants, and multi-barcode search.
+- **Barcode Scanner**: Camera scanner (`mobile_scanner`) with flashlight toggle and manual barcode fallback.
+- **CSV / Excel Import & Excel Export**: `ProductImportExportService` using `csv` and `excel` packages.
+- **Customers & Suppliers**: Full CRUD with general customer (`Pelanggan Umum`) protection and transaction total aggregation.
+- Added unit and widget tests for Phase 2 (`master_data_test.dart`, `products_page_widget_test.dart`).
+
 ## [0.1.0] - Phase 1: Foundation (2026-12-23)
 
 ### Added

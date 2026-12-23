@@ -7,9 +7,9 @@ Membangun aplikasi kasir Android profesional yang 100% offline-first untuk toko 
 
 | Phase | Nama | Ruang Lingkup | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | **Foundation** | Setup repo, GitHub Actions CI/CD, Arsitektur, Drift SQLite DB & Migration, Auth (Password & PIN), RBAC, Responsive Shell, Dashboard dasar | 🔄 In Progress |
-| **Phase 2** | **Master Data** | CRUD Produk, Kategori, Satuan, Multi-Barcode, Varian, Pelanggan, Supplier, Import/Export Excel/CSV | ⏳ Pending |
-| **Phase 3** | **POS & Shift** | Halaman Kasir (Smartphone & Tablet), Keranjang, Diskon, Pajak, Hold/Resume, Split Payment, Atomic Transaction, Shift Kasir (Open/Active/Close) | ⏳ Pending |
+| **Phase 1** | **Foundation** | Setup repo, GitHub Actions CI/CD, Arsitektur, Drift SQLite DB & Migration, Auth (Password & PIN), RBAC, Responsive Shell, Dashboard dasar | ✅ Done |
+| **Phase 2** | **Master Data** | CRUD Produk, Kategori, Satuan, Multi-Barcode, Varian, Pelanggan, Supplier, Import/Export Excel/CSV | ✅ Done |
+| **Phase 3** | **POS & Shift** | Halaman Kasir (Smartphone & Tablet), Keranjang, Diskon, Pajak, Hold/Resume, Split Payment, Atomic Transaction, Shift Kasir (Open/Active/Close) | 🔄 Next |
 | **Phase 4** | **Printer Thermal** | Abstraksi Printer, Bluetooth, USB OTG, LAN TCP/IP, ESC/POS 58mm & 80mm, Print Job Queue, Test Print, Reprint | ⏳ Pending |
 | **Phase 5** | **Inventory & Retur** | Pembelian, Mutasi Stok, Moving Weighted Average HPP, Stock Opname, Retur Penjualan/Pembelian, Void Reversal | ⏳ Pending |
 | **Phase 6** | **Report & Analytics** | Laporan Penjualan, Laba Kotor, Produk Terlaris/Tidak Laku, Shift, Performa Kasir, Export PDF & Excel | ⏳ Pending |

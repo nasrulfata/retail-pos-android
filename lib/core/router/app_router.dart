@@ -8,7 +8,12 @@ import 'package:retail_pos/features/auth/presentation/pages/lock_screen_page.dar
 import 'package:retail_pos/features/auth/presentation/pages/login_page.dart';
 import 'package:retail_pos/features/auth/presentation/pages/setup_owner_page.dart';
 import 'package:retail_pos/features/auth/presentation/providers/auth_provider.dart';
+import 'package:retail_pos/features/categories/presentation/pages/categories_page.dart';
+import 'package:retail_pos/features/customers/presentation/pages/customers_page.dart';
 import 'package:retail_pos/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
+import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
+import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
 import 'package:retail_pos/features/users/presentation/pages/users_page.dart';
 import 'package:retail_pos/shared/widgets/responsive_shell.dart';
 
@@ -48,6 +53,34 @@ final routerProvider = Provider<GoRouter>((ref) {
               )) {
             return '/dashboard';
           }
+          if (location == '/products' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.productsView,
+              )) {
+            return '/dashboard';
+          }
+          if ((location == '/categories' || location == '/units') &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.productsManage,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/customers' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.customersManage,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/suppliers' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.suppliersManage,
+              )) {
+            return '/dashboard';
+          }
           return null;
       }
     },
@@ -79,6 +112,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/dashboard',
             builder: (context, state) => const DashboardPage(),
+          ),
+          GoRoute(
+            path: '/products',
+            builder: (context, state) => const ProductsPage(),
+          ),
+          GoRoute(
+            path: '/categories',
+            builder: (context, state) => const CategoriesPage(),
+          ),
+          GoRoute(
+            path: '/units',
+            builder: (context, state) => const UnitsPage(),
+          ),
+          GoRoute(
+            path: '/customers',
+            builder: (context, state) => const CustomersPage(),
+          ),
+          GoRoute(
+            path: '/suppliers',
+            builder: (context, state) => const SuppliersPage(),
           ),
           GoRoute(
             path: '/users',

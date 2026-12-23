@@ -41,6 +41,27 @@ class ResponsiveShell extends ConsumerWidget {
       route: '/dashboard',
     ),
     NavDestinationItem(
+      label: 'Produk',
+      icon: Icons.inventory_2_outlined,
+      selectedIcon: Icons.inventory_2,
+      route: '/products',
+      requiredPermission: PermissionCode.productsView,
+    ),
+    NavDestinationItem(
+      label: 'Pelanggan',
+      icon: Icons.people_outline,
+      selectedIcon: Icons.people,
+      route: '/customers',
+      requiredPermission: PermissionCode.customersManage,
+    ),
+    NavDestinationItem(
+      label: 'Supplier',
+      icon: Icons.local_shipping_outlined,
+      selectedIcon: Icons.local_shipping,
+      route: '/suppliers',
+      requiredPermission: PermissionCode.suppliersManage,
+    ),
+    NavDestinationItem(
       label: 'Pengguna',
       icon: Icons.manage_accounts_outlined,
       selectedIcon: Icons.manage_accounts,
