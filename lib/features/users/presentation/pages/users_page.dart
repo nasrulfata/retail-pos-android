@@ -127,7 +127,7 @@ class UsersPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: selectedRoleId,
+                    initialValue: selectedRoleId,
                     decoration: const InputDecoration(labelText: 'Role'),
                     items: roles
                         .map(
