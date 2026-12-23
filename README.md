@@ -30,7 +30,7 @@ Seluruh proses **testing dan build APK/AAB berjalan di GitHub Actions** — **ti
 | Routing | GoRouter (`go_router`) |
 | Security | `flutter_secure_storage` (`^9.2.2`) + `crypto` (`^3.0.6`, PBKDF2-HMAC-SHA256) |
 | Preferences | `shared_preferences` (`^2.3.3`) |
-| Barcode & Media | `mobile_scanner` (`^6.0.2`), `image_picker` (`^1.1.2`), `file_picker` (`^8.1.4`) |
+| Barcode & Media | `mobile_scanner` (`^6.0.2`), `image_picker` (`^1.1.2`), `file_picker` (`^10.1.2`) |
 | Import / Export | `csv` (`^6.0.0`), `excel` (`^4.0.6`) |
 | CI/CD & Build | GitHub Actions (Ubuntu runner, Flutter, JDK 17, Android SDK) |
 

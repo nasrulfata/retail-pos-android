@@ -35,7 +35,7 @@ dependencies:
   # Master Data, Barcode & Import/Export
   csv: ^6.0.0
   excel: ^4.0.6
-  file_picker: ^8.1.4
+  file_picker: ^10.1.2
   image_picker: ^1.1.2
   mobile_scanner: ^6.0.2
 
