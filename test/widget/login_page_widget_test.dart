@@ -23,8 +23,8 @@ void main() {
     );
 
     expect(find.text('Retail POS'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('PIN Cepat'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'Password'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'PIN Cepat'), findsOneWidget);
 
     await tester.tap(find.text('Masuk'));
     await tester.pump();
