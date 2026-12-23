@@ -32,8 +32,8 @@ abstract final class DateTimeHelper {
       DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
 
   static String formatDate(DateTime date) =>
-      DateFormat('dd/MM/yyyy', 'id_ID').format(date);
+      DateFormat('dd/MM/yyyy').format(date);
 
   static String formatDateTime(DateTime date) =>
-      DateFormat('dd/MM/yyyy HH:mm', 'id_ID').format(date);
+      DateFormat('dd/MM/yyyy HH:mm').format(date);
 }
