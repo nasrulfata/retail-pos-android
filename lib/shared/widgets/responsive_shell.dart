@@ -83,6 +83,13 @@ class ResponsiveShell extends ConsumerWidget {
       requiredPermission: PermissionCode.returnsManage,
     ),
     NavDestinationItem(
+      label: 'Laporan',
+      icon: Icons.bar_chart_outlined,
+      selectedIcon: Icons.bar_chart,
+      route: '/reports',
+      requiredPermission: PermissionCode.reportsView,
+    ),
+    NavDestinationItem(
       label: 'Pelanggan',
       icon: Icons.people_outline,
       selectedIcon: Icons.people,

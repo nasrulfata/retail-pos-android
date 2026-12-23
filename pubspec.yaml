@@ -32,9 +32,10 @@ dependencies:
   intl: any
   equatable: ^2.0.7
 
-  # Master Data, Barcode & Import/Export
+  # Import / Export & Reports
   csv: ^6.0.0
   excel: ^4.0.6
+  pdf: ^3.11.1
   file_picker: ^10.1.2
   image_picker: ^1.1.2
   mobile_scanner: ^6.0.2

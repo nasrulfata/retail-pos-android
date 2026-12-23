@@ -17,6 +17,7 @@ import 'package:retail_pos/features/pos/presentation/pages/pos_page.dart';
 import 'package:retail_pos/features/printer/presentation/pages/printer_settings_page.dart';
 import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
 import 'package:retail_pos/features/purchases/presentation/pages/purchases_page.dart';
+import 'package:retail_pos/features/reports/presentation/pages/reports_page.dart';
 import 'package:retail_pos/features/returns/presentation/pages/returns_page.dart';
 import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
 import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
@@ -95,6 +96,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               !PermissionGuard.hasPermission(
                 authState.currentUser,
                 PermissionCode.posVoid,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/reports' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.reportsView,
               )) {
             return '/dashboard';
           }
@@ -208,6 +216,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/returns',
             builder: (context, state) => const ReturnsPage(),
+          ),
+          GoRoute(
+            path: '/reports',
+            builder: (context, state) => const ReportsPage(),
           ),
           GoRoute(
             path: '/users',

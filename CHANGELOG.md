@@ -2,6 +2,13 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [0.6.0] - Phase 6: Reports & PDF/Excel Export (2026-12-23)
+
+### Added
+- **Comprehensive Reports (`reports`)**: Daily/weekly/monthly/custom period filters, category filter, net sales & gross profit (accounting for returns and voided sales), payment method breakdown, cashier performance, top-selling & unsold products, purchases, cash-in/cash-out, and daily sales bar chart.
+- **PDF & Excel Export**: `ReportExportService` generating A4 multi-page PDF (`pdf` package) and multi-sheet `.xlsx` workbooks (`excel` package) saved locally offline.
+- Added unit and widget tests for Phase 6 (`reports_test.dart`, `reports_page_widget_test.dart`).
+
 ## [0.5.0] - Phase 5: Inventory, Purchases, Stock Opname & Returns/Void (2026-12-23)
 
 ### Added

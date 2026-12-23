@@ -109,6 +109,18 @@ class AccountPage extends ConsumerWidget {
                 ],
                 if (PermissionGuard.hasPermission(
                   user,
+                  PermissionCode.reportsView,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.bar_chart_outlined),
+                    title: const Text('Laporan & Export PDF/Excel'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/reports'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
                   PermissionCode.printerManage,
                 )) ...[
                   const Divider(height: 1),
