@@ -168,47 +168,6 @@ class AccountPage extends ConsumerWidget {
                     (v == null || v.isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-          Card(
-            child: Column(
-              children: [
-                if (PermissionGuard.hasPermission(
-                  user,
-                  PermissionCode.customersManage,
-                ))
-                  ListTile(
-                    leading: const Icon(Icons.people_outline),
-                    title: const Text('Data Pelanggan'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/customers'),
-                  ),
-                if (PermissionGuard.hasPermission(
-                  user,
-                  PermissionCode.suppliersManage,
-                )) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.local_shipping_outlined),
-                    title: const Text('Data Supplier'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/suppliers'),
-                  ),
-                ],
-                if (PermissionGuard.hasPermission(
-                  user,
-                  PermissionCode.usersManage,
-                )) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.manage_accounts_outlined),
-                    title: const Text('Manajemen Pengguna'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/users'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
               TextFormField(
                 controller: newCtrl,
                 obscureText: true,
@@ -281,47 +240,6 @@ class AccountPage extends ConsumerWidget {
                     (v == null || v.isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
-          Card(
-            child: Column(
-              children: [
-                if (PermissionGuard.hasPermission(
-                  user,
-                  PermissionCode.customersManage,
-                ))
-                  ListTile(
-                    leading: const Icon(Icons.people_outline),
-                    title: const Text('Data Pelanggan'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/customers'),
-                  ),
-                if (PermissionGuard.hasPermission(
-                  user,
-                  PermissionCode.suppliersManage,
-                )) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.local_shipping_outlined),
-                    title: const Text('Data Supplier'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/suppliers'),
-                  ),
-                ],
-                if (PermissionGuard.hasPermission(
-                  user,
-                  PermissionCode.usersManage,
-                )) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.manage_accounts_outlined),
-                    title: const Text('Manajemen Pengguna'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/users'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
               TextFormField(
                 controller: newPinCtrl,
                 obscureText: true,
