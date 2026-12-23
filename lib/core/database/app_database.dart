@@ -1,0 +1,248 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:retail_pos/core/constants/app_constants.dart';
+import 'package:retail_pos/core/database/tables/auth_tables.dart';
+import 'package:retail_pos/core/database/tables/cash_tables.dart';
+import 'package:retail_pos/core/database/tables/inventory_tables.dart';
+import 'package:retail_pos/core/database/tables/master_tables.dart';
+import 'package:retail_pos/core/database/tables/system_tables.dart';
+import 'package:retail_pos/core/database/tables/transaction_tables.dart';
+import 'package:retail_pos/core/utils/formatters.dart';
+
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    // AUTH
+    Roles,
+    Permissions,
+    RolePermissions,
+    Users,
+    UserSessions,
+    // MASTER
+    Categories,
+    Units,
+    Products,
+    ProductVariants,
+    ProductBarcodes,
+    Customers,
+    Suppliers,
+    // TRANSACTIONS
+    Sales,
+    SaleItems,
+    SalePayments,
+    Purchases,
+    PurchaseItems,
+    Returns,
+    ReturnItems,
+    // INVENTORY
+    StockMovements,
+    StockOpnames,
+    StockOpnameItems,
+    // CASH
+    CashShifts,
+    CashTransactions,
+    Expenses,
+    // SYSTEM
+    StoreSettings,
+    AppSettings,
+    Printers,
+    PrintJobs,
+    AuditLogs,
+    SyncOutbox,
+    SchemaMigrations,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  int get schemaVersion => AppConstants.databaseSchemaVersion;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON;');
+          await customStatement('PRAGMA journal_mode = WAL;');
+          await customStatement('PRAGMA synchronous = NORMAL;');
+        },
+        onCreate: (Migrator m) async {
+          await m.createAll();
+          await _seedInitialData();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          // Future schema migrations will be added incrementally here.
+        },
+      );
+
+  Future<void> _seedInitialData() async {
+    final now = DateTimeHelper.nowMillis();
+
+    await transaction(() async {
+      // 1. Record initial schema migration
+      await into(schemaMigrations).insert(
+        SchemaMigrationsCompanion.insert(
+          version: const Value(1),
+          description: 'Initial Retail POS Phase 1 schema',
+          appliedAt: now,
+        ),
+      );
+
+      // 2. Seed Roles
+      const ownerRoleId = 'role-owner';
+      const adminRoleId = 'role-admin';
+      const cashierRoleId = 'role-cashier';
+
+      await batch((b) {
+        b.insertAll(roles, [
+          RolesCompanion.insert(
+            id: ownerRoleId,
+            code: RoleCode.owner,
+            name: 'Owner',
+            description: const Value('Akses penuh seluruh aplikasi'),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          RolesCompanion.insert(
+            id: adminRoleId,
+            code: RoleCode.admin,
+            name: 'Admin',
+            description: const Value(
+              'Mengelola produk, stok, pembelian, laporan, dan pengguna sesuai izin',
+            ),
+            createdAt: now,
+            updatedAt: now,
+          ),
+          RolesCompanion.insert(
+            id: cashierRoleId,
+            code: RoleCode.cashier,
+            name: 'Kasir',
+            description: const Value(
+              'Melakukan transaksi POS, mengelola keranjang, dan shift sendiri',
+            ),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]);
+      });
+
+      // 3. Seed Permissions
+      final permRows = <PermissionsCompanion>[];
+      final permIdByCode = <String, String>{};
+      for (final code in PermissionCode.all) {
+        final permId = 'perm-${code.replaceAll('.', '-')}';
+        permIdByCode[code] = permId;
+        final module = code.split('.').first;
+        permRows.add(
+          PermissionsCompanion.insert(
+            id: permId,
+            code: code,
+            module: module,
+            description: Value(code),
+          ),
+        );
+      }
+      await batch((b) => b.insertAll(permissions, permRows));
+
+      // 4. Seed RolePermissions
+      final rpRows = <RolePermissionsCompanion>[];
+
+      // Owner gets all permissions
+      for (final code in PermissionCode.all) {
+        rpRows.add(
+          RolePermissionsCompanion.insert(
+            id: AppUuid.generate(),
+            roleId: ownerRoleId,
+            permissionId: permIdByCode[code]!,
+          ),
+        );
+      }
+
+      // Admin permissions
+      const adminPerms = [
+        PermissionCode.dashboardView,
+        PermissionCode.posAccess,
+        PermissionCode.posDiscount,
+        PermissionCode.posVoid,
+        PermissionCode.productsView,
+        PermissionCode.productsManage,
+        PermissionCode.customersManage,
+        PermissionCode.suppliersManage,
+        PermissionCode.inventoryView,
+        PermissionCode.inventoryAdjust,
+        PermissionCode.purchasesManage,
+        PermissionCode.returnsManage,
+        PermissionCode.shiftManageOwn,
+        PermissionCode.shiftViewAll,
+        PermissionCode.cashTransactionManage,
+        PermissionCode.reportsView,
+        PermissionCode.reportsProfitView,
+        PermissionCode.printerManage,
+      ];
+      for (final code in adminPerms) {
+        rpRows.add(
+          RolePermissionsCompanion.insert(
+            id: AppUuid.generate(),
+            roleId: adminRoleId,
+            permissionId: permIdByCode[code]!,
+          ),
+        );
+      }
+
+      // Cashier permissions
+      const cashierPerms = [
+        PermissionCode.dashboardView,
+        PermissionCode.posAccess,
+        PermissionCode.shiftManageOwn,
+        PermissionCode.productsView,
+        PermissionCode.cashTransactionManage,
+      ];
+      for (final code in cashierPerms) {
+        rpRows.add(
+          RolePermissionsCompanion.insert(
+            id: AppUuid.generate(),
+            roleId: cashierRoleId,
+            permissionId: permIdByCode[code]!,
+          ),
+        );
+      }
+
+      await batch((b) => b.insertAll(rolePermissions, rpRows));
+
+      // 5. Seed Default Store Settings
+      await into(storeSettings).insert(
+        StoreSettingsCompanion.insert(
+          id: AppConstants.defaultStoreId,
+          storeName: 'Toko Retail POS',
+          updatedAt: now,
+        ),
+      );
+
+      // 6. Seed General Customer (Pelanggan Umum)
+      await into(customers).insert(
+        CustomersCompanion.insert(
+          id: 'customer-general',
+          code: 'UMUM',
+          name: 'Pelanggan Umum',
+          isGeneral: const Value(true),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    });
+  }
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dbFolder = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dbFolder.path, 'retail_pos.db'));
+    return NativeDatabase.createInBackground(file);
+  });
+}
