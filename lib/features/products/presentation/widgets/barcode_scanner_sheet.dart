@@ -27,13 +27,7 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
     _controller = MobileScannerController(
       detectionSpeed: DetectionSpeed.noDuplicates,
       facing: CameraFacing.back,
-      formats: const [
-        BarcodeFormat.ean13,
-        BarcodeFormat.ean8,
-        BarcodeFormat.upcA,
-        BarcodeFormat.upcE,
-        BarcodeFormat.code128,
-      ],
+      autoStart: true,
     );
   }
 

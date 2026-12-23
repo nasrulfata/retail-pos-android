@@ -12,9 +12,12 @@ import 'package:retail_pos/features/cash_shift/presentation/pages/shift_page.dar
 import 'package:retail_pos/features/categories/presentation/pages/categories_page.dart';
 import 'package:retail_pos/features/customers/presentation/pages/customers_page.dart';
 import 'package:retail_pos/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:retail_pos/features/inventory/presentation/pages/inventory_page.dart';
 import 'package:retail_pos/features/pos/presentation/pages/pos_page.dart';
 import 'package:retail_pos/features/printer/presentation/pages/printer_settings_page.dart';
 import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
+import 'package:retail_pos/features/purchases/presentation/pages/purchases_page.dart';
+import 'package:retail_pos/features/returns/presentation/pages/returns_page.dart';
 import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
 import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
 import 'package:retail_pos/features/users/presentation/pages/users_page.dart';
@@ -67,6 +70,31 @@ final routerProvider = Provider<GoRouter>((ref) {
               !PermissionGuard.hasPermission(
                 authState.currentUser,
                 PermissionCode.printerManage,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/inventory' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.inventoryView,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/purchases' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.purchasesManage,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/returns' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.returnsManage,
+              ) &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.posVoid,
               )) {
             return '/dashboard';
           }
@@ -168,6 +196,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/printers',
             builder: (context, state) => const PrinterSettingsPage(),
+          ),
+          GoRoute(
+            path: '/inventory',
+            builder: (context, state) => const InventoryPage(),
+          ),
+          GoRoute(
+            path: '/purchases',
+            builder: (context, state) => const PurchasesPage(),
+          ),
+          GoRoute(
+            path: '/returns',
+            builder: (context, state) => const ReturnsPage(),
           ),
           GoRoute(
             path: '/users',

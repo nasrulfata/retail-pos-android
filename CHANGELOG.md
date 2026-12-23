@@ -2,6 +2,15 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [0.5.0] - Phase 5: Inventory, Purchases, Stock Opname & Returns/Void (2026-12-23)
+
+### Added
+- **Purchases (`purchases`)**: Supplier purchase recording in a single DB transaction with automatic stock-in, `stock_movements` logging, and **Moving Weighted Average HPP** cost price calculation.
+- **Inventory (`inventory`)**: Stock movements history, manual stock adjustments (in/out with mandatory reason and negative-stock guard), and Stock Opname (system vs physical count reconciliation).
+- **Sales Returns & Void (`returns`)**: Invoice-based item return with over-return prevention, good (restocked) vs damaged (non-restocked) condition handling, cash refund tracking in shift summary, and RBAC-protected Void reversal.
+- **MLKit Barcode ProGuard Rules**: Added `android/app/proguard-rules.pro` and preserved it in CI builds to prevent R8 obfuscation NPEs in `mobile_scanner`.
+- Added unit and widget tests for Phase 5 (`inventory_and_returns_test.dart`, `inventory_page_widget_test.dart`).
+
 ## [0.4.0] - Phase 4: Thermal Printer ESC/POS (2026-12-23)
 
 ### Added

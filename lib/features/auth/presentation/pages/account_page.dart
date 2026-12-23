@@ -69,6 +69,46 @@ class AccountPage extends ConsumerWidget {
                 ],
                 if (PermissionGuard.hasPermission(
                   user,
+                  PermissionCode.inventoryView,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.warehouse_outlined),
+                    title: const Text('Inventory & Stock Opname'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/inventory'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.purchasesManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.shopping_bag_outlined),
+                    title: const Text('Pembelian (Stok Masuk)'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/purchases'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                      user,
+                      PermissionCode.returnsManage,
+                    ) ||
+                    PermissionGuard.hasPermission(
+                      user,
+                      PermissionCode.posVoid,
+                    )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.assignment_return_outlined),
+                    title: const Text('Retur & Void Transaksi'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/returns'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
                   PermissionCode.printerManage,
                 )) ...[
                   const Divider(height: 1),
