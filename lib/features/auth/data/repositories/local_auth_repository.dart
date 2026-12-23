@@ -52,9 +52,7 @@ class LocalAuthRepository implements AuthRepository {
       throw const ValidationFailure('Password minimal 6 karakter.');
     }
     if (!RegExp(r'^\d{4,6}$').hasMatch(pin)) {
-      throw const ValidationFailure(
-        'PIN harus berupa 4 hingga 6 digit angka.',
-      );
+      throw const ValidationFailure('PIN harus 4 hingga 6 digit angka.');
     }
 
     final alreadyHasUser = await hasAnyUser();
@@ -256,8 +254,8 @@ class LocalAuthRepository implements AuthRepository {
     if (userRow == null || !userRow.isActive) {
       throw const AuthenticationFailure('Pengguna tidak valid.');
     }
-    if (userRow.pinHash == null ||
-        !PasswordHasher.verify(pin, userRow.pinHash!)) {
+    final pinHash = userRow.pinHash;
+    if (pinHash == null || !PasswordHasher.verify(pin, pinHash)) {
       throw const AuthenticationFailure('PIN salah.');
     }
 

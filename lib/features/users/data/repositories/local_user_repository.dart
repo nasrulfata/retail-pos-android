@@ -115,6 +115,8 @@ class LocalUserRepository implements UserRepository {
     final now = DateTimeHelper.nowMillis();
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
     final id = AppUuid.generate();
+    final hashedPin =
+        (pin != null && pin.isNotEmpty) ? PasswordHasher.hash(pin) : null;
 
     await _db.into(_db.users).insert(
           UsersCompanion.insert(
@@ -123,11 +125,7 @@ class LocalUserRepository implements UserRepository {
             fullName: fullName.trim(),
             roleId: roleId,
             passwordHash: PasswordHasher.hash(password),
-            pinHash: Value(
-              (pin != null && pin.isNotEmpty)
-                  ? PasswordHasher.hash(pin)
-                  : null,
-            ),
+            pinHash: Value(hashedPin),
             isActive: const Value(true),
             createdAt: now,
             updatedAt: now,
