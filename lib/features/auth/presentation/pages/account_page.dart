@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:retail_pos/core/constants/app_constants.dart';
 import 'package:retail_pos/core/errors/app_failure.dart';
+import 'package:retail_pos/core/security/permission_guard.dart';
 import 'package:retail_pos/core/theme/theme_provider.dart';
 import 'package:retail_pos/features/auth/presentation/providers/auth_provider.dart';
 import 'package:retail_pos/shared/widgets/state_views.dart';
@@ -36,6 +39,47 @@ class AccountPage extends ConsumerWidget {
                 ),
               ),
               subtitle: Text('@${user.username} • Role: ${user.roleName}'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.customersManage,
+                ))
+                  ListTile(
+                    leading: const Icon(Icons.people_outline),
+                    title: const Text('Data Pelanggan'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/customers'),
+                  ),
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.suppliersManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.local_shipping_outlined),
+                    title: const Text('Data Supplier'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/suppliers'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.usersManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.manage_accounts_outlined),
+                    title: const Text('Manajemen Pengguna'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/users'),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -124,6 +168,47 @@ class AccountPage extends ConsumerWidget {
                     (v == null || v.isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.customersManage,
+                ))
+                  ListTile(
+                    leading: const Icon(Icons.people_outline),
+                    title: const Text('Data Pelanggan'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/customers'),
+                  ),
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.suppliersManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.local_shipping_outlined),
+                    title: const Text('Data Supplier'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/suppliers'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.usersManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.manage_accounts_outlined),
+                    title: const Text('Manajemen Pengguna'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/users'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
               TextFormField(
                 controller: newCtrl,
                 obscureText: true,
@@ -196,6 +281,47 @@ class AccountPage extends ConsumerWidget {
                     (v == null || v.isEmpty) ? 'Wajib diisi' : null,
               ),
               const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.customersManage,
+                ))
+                  ListTile(
+                    leading: const Icon(Icons.people_outline),
+                    title: const Text('Data Pelanggan'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/customers'),
+                  ),
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.suppliersManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.local_shipping_outlined),
+                    title: const Text('Data Supplier'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/suppliers'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
+                  user,
+                  PermissionCode.usersManage,
+                )) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.manage_accounts_outlined),
+                    title: const Text('Manajemen Pengguna'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/users'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
               TextFormField(
                 controller: newPinCtrl,
                 obscureText: true,

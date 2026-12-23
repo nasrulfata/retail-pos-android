@@ -2,6 +2,14 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [0.3.0] - Phase 3: POS & Cash Shift (2026-12-23)
+
+### Added
+- **Cash Shift (`cash_shift`)**: Open shift, active shift summary, cash in/cash out, close shift with expected cash formula (`opening + cashSales + cashIn - cashOut - cashRefunds`) and difference tracking, plus read-only closed shift enforcement.
+- **POS Cashier (`pos`)**: Responsive Smartphone (catalog + cart switcher) & Tablet (split-view catalog + cart) layout, barcode scan to cart, item & transaction discounts, tax, extra fee, customer selector, Hold/Draft & Resume, single & Split Payment (Tunai, Transfer, QRIS, Debit, Kredit, E-Wallet), anti-double-submission lock, and single-DB-transaction atomic checkout with historical snapshots and stock movements.
+- **Barcode Scanner Fix**: Added `errorBuilder`, `DetectionSpeed.noDuplicates`, and safe torch handling in `BarcodeScannerPage`.
+- Added unit and widget tests for Phase 3 (`pos_and_shift_test.dart`, `pos_page_widget_test.dart`).
+
 ## [0.2.0] - Phase 2: Master Data (2026-12-23)
 
 ### Added

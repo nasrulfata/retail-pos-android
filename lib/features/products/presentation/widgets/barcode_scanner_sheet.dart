@@ -16,18 +16,26 @@ class BarcodeScannerPage extends StatefulWidget {
 }
 
 class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
-  final MobileScannerController _controller = MobileScannerController(
-    formats: const [
-      BarcodeFormat.ean13,
-      BarcodeFormat.ean8,
-      BarcodeFormat.upcA,
-      BarcodeFormat.upcE,
-      BarcodeFormat.code128,
-    ],
-  );
+  late final MobileScannerController _controller;
   final _manualCtrl = TextEditingController();
   bool _torchOn = false;
   bool _handled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = MobileScannerController(
+      detectionSpeed: DetectionSpeed.noDuplicates,
+      facing: CameraFacing.back,
+      formats: const [
+        BarcodeFormat.ean13,
+        BarcodeFormat.ean8,
+        BarcodeFormat.upcA,
+        BarcodeFormat.upcE,
+        BarcodeFormat.code128,
+      ],
+    );
+  }
 
   @override
   void dispose() {
@@ -48,6 +56,30 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
     }
   }
 
+  Future<void> _toggleTorch() async {
+    try {
+      await _controller.toggleTorch();
+      if (mounted) setState(() => _torchOn = !_torchOn);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Flashlight tidak tersedia.')),
+        );
+      }
+    }
+  }
+
+  String _describeScannerError(MobileScannerException error) {
+    return switch (error.errorCode) {
+      MobileScannerErrorCode.permissionDenied =>
+        'Izin kamera ditolak. Aktifkan izin kamera di Pengaturan Android atau gunakan input manual di bawah.',
+      MobileScannerErrorCode.unsupported =>
+        'Kamera/scanner tidak didukung pada perangkat ini. Gunakan input manual di bawah.',
+      _ =>
+        'Kamera belum siap (${error.errorDetails?.message ?? error.errorCode.name}). Gunakan tombol Muat Ulang atau input manual di bawah.',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -55,12 +87,14 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
         title: Text(widget.title),
         actions: [
           IconButton(
+            tooltip: 'Muat Ulang Kamera',
+            icon: const Icon(Icons.refresh),
+            onPressed: () => _controller.start(),
+          ),
+          IconButton(
             tooltip: 'Flashlight',
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
-            onPressed: () async {
-              await _controller.toggleTorch();
-              setState(() => _torchOn = !_torchOn);
-            },
+            onPressed: _toggleTorch,
           ),
         ],
       ),
@@ -73,14 +107,44 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
                 MobileScanner(
                   controller: _controller,
                   onDetect: _onDetect,
+                  errorBuilder: (context, error) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.videocam_off_outlined,
+                              size: 48,
+                              color: Colors.grey,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              _describeScannerError(error),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: () => _controller.start(),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Coba Buka Kamera'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                Center(
-                  child: Container(
-                    width: 260,
-                    height: 140,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white, width: 2),
-                      borderRadius: BorderRadius.circular(12),
+                IgnorePointer(
+                  child: Center(
+                    child: Container(
+                      width: 260,
+                      height: 140,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.white, width: 2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
@@ -97,6 +161,10 @@ class _BarcodeScannerPageState extends State<BarcodeScannerPage> {
                     decoration: const InputDecoration(
                       labelText: 'Atau ketik barcode manual',
                     ),
+                    onSubmitted: (val) {
+                      final code = val.trim();
+                      if (code.isNotEmpty) Navigator.of(context).pop(code);
+                    },
                   ),
                 ),
                 const SizedBox(width: 8),

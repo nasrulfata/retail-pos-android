@@ -41,6 +41,20 @@ class ResponsiveShell extends ConsumerWidget {
       route: '/dashboard',
     ),
     NavDestinationItem(
+      label: 'Kasir',
+      icon: Icons.point_of_sale_outlined,
+      selectedIcon: Icons.point_of_sale,
+      route: '/pos',
+      requiredPermission: PermissionCode.posAccess,
+    ),
+    NavDestinationItem(
+      label: 'Shift',
+      icon: Icons.lock_clock_outlined,
+      selectedIcon: Icons.lock_clock,
+      route: '/shift',
+      requiredPermission: PermissionCode.shiftManageOwn,
+    ),
+    NavDestinationItem(
       label: 'Produk',
       icon: Icons.inventory_2_outlined,
       selectedIcon: Icons.inventory_2,
@@ -76,6 +90,14 @@ class ResponsiveShell extends ConsumerWidget {
     ),
   ];
 
+  static const Set<String> _mobilePrimaryRoutes = {
+    '/dashboard',
+    '/pos',
+    '/shift',
+    '/products',
+    '/account',
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).currentUser;
@@ -83,6 +105,9 @@ class ResponsiveShell extends ConsumerWidget {
     final isTablet = AppBreakpoints.isTablet(context);
 
     final destinations = _allDestinations.where((item) {
+      if (!isTablet && !_mobilePrimaryRoutes.contains(item.route)) {
+        return false;
+      }
       if (item.requiredPermission == null) return true;
       return PermissionGuard.hasPermission(user, item.requiredPermission!);
     }).toList();

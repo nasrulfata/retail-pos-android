@@ -8,9 +8,11 @@ import 'package:retail_pos/features/auth/presentation/pages/lock_screen_page.dar
 import 'package:retail_pos/features/auth/presentation/pages/login_page.dart';
 import 'package:retail_pos/features/auth/presentation/pages/setup_owner_page.dart';
 import 'package:retail_pos/features/auth/presentation/providers/auth_provider.dart';
+import 'package:retail_pos/features/cash_shift/presentation/pages/shift_page.dart';
 import 'package:retail_pos/features/categories/presentation/pages/categories_page.dart';
 import 'package:retail_pos/features/customers/presentation/pages/customers_page.dart';
 import 'package:retail_pos/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:retail_pos/features/pos/presentation/pages/pos_page.dart';
 import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
 import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
 import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
@@ -44,6 +46,20 @@ final routerProvider = Provider<GoRouter>((ref) {
               location == '/setup' ||
               location == '/login' ||
               location == '/lock') {
+            return '/dashboard';
+          }
+          if (location == '/pos' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.posAccess,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/shift' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.shiftManageOwn,
+              )) {
             return '/dashboard';
           }
           if (location == '/users' &&
@@ -112,6 +128,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/dashboard',
             builder: (context, state) => const DashboardPage(),
+          ),
+          GoRoute(
+            path: '/pos',
+            builder: (context, state) => const PosPage(),
+          ),
+          GoRoute(
+            path: '/shift',
+            builder: (context, state) => const ShiftPage(),
           ),
           GoRoute(
             path: '/products',
