@@ -48,6 +48,13 @@ class ResponsiveShell extends ConsumerWidget {
       requiredPermission: PermissionCode.posAccess,
     ),
     NavDestinationItem(
+      label: 'Invoice',
+      icon: Icons.description_outlined,
+      selectedIcon: Icons.description,
+      route: '/invoices',
+      requiredPermission: PermissionCode.posAccess,
+    ),
+    NavDestinationItem(
       label: 'Shift',
       icon: Icons.lock_clock_outlined,
       selectedIcon: Icons.lock_clock,

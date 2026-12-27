@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
 import 'package:retail_pos/core/constants/app_constants.dart';
@@ -27,8 +29,8 @@ class LocalPosRepository implements PosRepository {
   @override
   Future<String> generateInvoiceNumber() async {
     final now = DateTime.now();
-    final datePart = DateFormat('yyyyMMdd').format(now);
-    final prefix = 'INV-$datePart-';
+    final yearMonth = DateFormat('yyyy/MM').format(now);
+    final prefix = 'INV/$yearMonth/';
 
     final existing = await (_db.select(_db.sales)
           ..where((s) => s.invoiceNumber.like('$prefix%')))
@@ -40,7 +42,7 @@ class LocalPosRepository implements PosRepository {
       final seq = int.tryParse(suffix) ?? 0;
       if (seq > maxSeq) maxSeq = seq;
     }
-    final nextSeq = (maxSeq + 1).toString().padLeft(4, '0');
+    final nextSeq = (maxSeq + 1).toString().padLeft(6, '0');
     return '$prefix$nextSeq';
   }
 
@@ -84,9 +86,10 @@ class LocalPosRepository implements PosRepository {
     final now = DateTimeHelper.nowMillis();
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
     final saleId = resumeSaleId ?? AppUuid.generate();
-    final invoiceNumber = await generateInvoiceNumber();
 
     await _db.transaction(() async {
+      final invoiceNumber = await generateInvoiceNumber();
+
       // 1. Validate active open shift
       final shift = await (_db.select(_db.cashShifts)
             ..where((s) => s.id.equals(shiftId)))
@@ -97,11 +100,51 @@ class LocalPosRepository implements PosRepository {
         );
       }
 
-      // 2. Read store setting for negative stock policy
+      // 2. Read store & payment settings snapshot
       final storeSetting = await (_db.select(_db.storeSettings)
             ..where((s) => s.id.equals(AppConstants.defaultStoreId)))
           .getSingleOrNull();
       final allowNegativeStock = storeSetting?.allowNegativeStock ?? false;
+
+      final appRows = await _db.select(_db.appSettings).get();
+      final appMap = {for (final r in appRows) r.key: r.value};
+
+      final storeSnapshot = jsonEncode({
+        'store_name': storeSetting?.storeName ?? AppConstants.appName,
+        'address': storeSetting?.address ?? '',
+        'phone': storeSetting?.phone ?? '',
+        'email': appMap['store_email'] ?? '',
+        'logo_path': storeSetting?.logoPath,
+        'receipt_footer':
+            storeSetting?.receiptFooter ?? 'Terima kasih\nSelamat berbelanja',
+      });
+
+      final paymentInfoSnapshot = jsonEncode({
+        'bank_name': appMap['payment_bank_name'] ?? '',
+        'bank_holder': appMap['payment_bank_holder'] ?? '',
+        'bank_number': (appMap['payment_bank_number'] ?? '').isNotEmpty
+            ? appMap['payment_bank_number']!
+            : (appMap['payment_bank_account'] ?? ''),
+        'qris_label': appMap['payment_qris_label'] ?? '',
+        'qris_note': appMap['payment_qris_note'] ?? '',
+        'qris_image_path': appMap['payment_qris_image_path'] ?? '',
+      });
+
+      CustomerRow? customerRow;
+      if (customerId != null) {
+        customerRow = await (_db.select(_db.customers)
+              ..where((c) => c.id.equals(customerId)))
+            .getSingleOrNull();
+      }
+      final customerSnapshot = jsonEncode({
+        'name': customerRow?.name ?? 'Pelanggan Umum',
+        'phone': customerRow?.phone ?? '',
+        'address': customerRow?.address ?? '',
+      });
+
+      final invoiceStatus = totals.totalPaid >= totals.grandTotal
+          ? 'paid'
+          : (totals.totalPaid > 0 ? 'partial' : 'unpaid');
 
       // 3. Upsert or insert sales header
       if (resumeSaleId != null) {
@@ -129,6 +172,12 @@ class LocalPosRepository implements PosRepository {
             changeAmount: Value(totals.changeAmount),
             notes: Value(notes.trim()),
             completedAt: Value(now),
+            invoiceGeneratedAt: Value(now),
+            invoiceStatus: Value(invoiceStatus),
+            storeSnapshotJson: Value(storeSnapshot),
+            paymentInfoSnapshotJson: Value(paymentInfoSnapshot),
+            customerSnapshotJson: Value(customerSnapshot),
+            cashierNameSnapshot: Value(actor.fullName),
             updatedAt: Value(now),
           ),
         );
@@ -151,6 +200,12 @@ class LocalPosRepository implements PosRepository {
                 changeAmount: Value(totals.changeAmount),
                 notes: Value(notes.trim()),
                 completedAt: Value(now),
+                invoiceGeneratedAt: Value(now),
+                invoiceStatus: Value(invoiceStatus),
+                storeSnapshotJson: Value(storeSnapshot),
+                paymentInfoSnapshotJson: Value(paymentInfoSnapshot),
+                customerSnapshotJson: Value(customerSnapshot),
+                cashierNameSnapshot: Value(actor.fullName),
                 createdAt: now,
                 updatedAt: now,
                 deviceId: Value(deviceId),

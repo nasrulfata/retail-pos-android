@@ -2,6 +2,16 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [1.1.0] - Invoice & Sales Receipt Enhancement (2026-12-27)
+
+### Added
+- **Invoice Penjualan (`invoices`)**: Schema migration v2 (`invoice_generated_at`, `invoice_status`, `store_snapshot_json`, `payment_info_snapshot_json`, `customer_snapshot_json`, `cashier_name_snapshot` on `sales`).
+- **Sequential Unique Invoice Number**: `INV/YYYY/MM/000001` generated inside the checkout database transaction.
+- **Immutable Snapshots**: Historical invoices preserve store identity (including logo & email), customer info (`Pelanggan Umum` fallback), itemized prices/discounts, split payments, and bank transfer / QRIS details (including QRIS image) even if store or product settings change later.
+- **In-App Preview, PDF Export & Sharing**: `InvoicePreviewPage`, `InvoiceHistoryPage` (search by invoice number, customer, cashier, date range, status), `InvoicePdfService` (save to Downloads / SAF folder & share via `share_plus`), and thermal receipt reprint (`58mm` / `80mm`).
+- **Enhanced Store & Payment Settings**: Added store logo, email, bank name/holder/number, QRIS note & QRIS image picker in `StoreSettingsPage`.
+- Added unit and widget tests (`invoice_test.dart`, `invoice_page_widget_test.dart`).
+
 ## [1.0.0] - Production Release (2026-12-23)
 
 ### Added

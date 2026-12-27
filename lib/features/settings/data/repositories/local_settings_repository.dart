@@ -19,8 +19,14 @@ class LocalSettingsRepository implements SettingsRepository {
   final AppDatabase _db;
   final AuditLogService _auditLogService;
 
+  static const String _keyStoreEmail = 'store_email';
   static const String _keyBankAccount = 'payment_bank_account';
+  static const String _keyBankName = 'payment_bank_name';
+  static const String _keyBankHolder = 'payment_bank_holder';
+  static const String _keyBankNumber = 'payment_bank_number';
   static const String _keyQrisLabel = 'payment_qris_label';
+  static const String _keyQrisNote = 'payment_qris_note';
+  static const String _keyQrisImagePath = 'payment_qris_image_path';
   static const String _keyAutoBackup = 'auto_backup_enabled';
 
   @override
@@ -36,13 +42,20 @@ class LocalSettingsRepository implements SettingsRepository {
       storeName: store?.storeName ?? AppConstants.appName,
       address: store?.address ?? '',
       phone: store?.phone ?? '',
+      email: appMap[_keyStoreEmail] ?? '',
+      logoPath: store?.logoPath,
       receiptHeader: store?.receiptHeader ?? '',
       receiptFooter: store?.receiptFooter ?? 'Terima kasih\nSelamat berbelanja',
       taxPercent: store?.taxPercent ?? 0,
       allowNegativeStock: store?.allowNegativeStock ?? false,
       autoLockMinutes: store?.autoLockMinutes ?? 15,
       bankAccountInfo: appMap[_keyBankAccount] ?? '',
+      bankName: appMap[_keyBankName] ?? '',
+      bankAccountHolder: appMap[_keyBankHolder] ?? '',
+      bankAccountNumber: appMap[_keyBankNumber] ?? '',
       qrisLabel: appMap[_keyQrisLabel] ?? '',
+      qrisNote: appMap[_keyQrisNote] ?? '',
+      qrisImagePath: appMap[_keyQrisImagePath],
       autoBackupEnabled: appMap[_keyAutoBackup] == 'true',
     );
   }
@@ -80,6 +93,7 @@ class LocalSettingsRepository implements SettingsRepository {
           storeName: Value(settings.storeName.trim()),
           address: Value(settings.address.trim()),
           phone: Value(settings.phone.trim()),
+          logoPath: Value(settings.logoPath),
           receiptHeader: Value(settings.receiptHeader.trim()),
           receiptFooter: Value(settings.receiptFooter.trim()),
           taxPercent: Value(settings.taxPercent),
@@ -89,12 +103,34 @@ class LocalSettingsRepository implements SettingsRepository {
         ),
       );
 
+      final combinedBankInfo = settings.bankAccountInfo.trim().isNotEmpty
+          ? settings.bankAccountInfo.trim()
+          : [
+              settings.bankName.trim(),
+              settings.bankAccountNumber.trim(),
+              settings.bankAccountHolder.trim(),
+            ].where((e) => e.isNotEmpty).join(' - ');
+
+      await _upsertAppSetting(_keyStoreEmail, settings.email.trim(), now);
+      await _upsertAppSetting(_keyBankAccount, combinedBankInfo, now);
+      await _upsertAppSetting(_keyBankName, settings.bankName.trim(), now);
       await _upsertAppSetting(
-        _keyBankAccount,
-        settings.bankAccountInfo.trim(),
+        _keyBankHolder,
+        settings.bankAccountHolder.trim(),
+        now,
+      );
+      await _upsertAppSetting(
+        _keyBankNumber,
+        settings.bankAccountNumber.trim(),
         now,
       );
       await _upsertAppSetting(_keyQrisLabel, settings.qrisLabel.trim(), now);
+      await _upsertAppSetting(_keyQrisNote, settings.qrisNote.trim(), now);
+      await _upsertAppSetting(
+        _keyQrisImagePath,
+        settings.qrisImagePath ?? '',
+        now,
+      );
       await _upsertAppSetting(
         _keyAutoBackup,
         settings.autoBackupEnabled ? 'true' : 'false',

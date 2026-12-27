@@ -46,15 +46,32 @@ class AccountPage extends ConsumerWidget {
             child: Column(
               children: [
                 if (PermissionGuard.hasPermission(
+                      user,
+                      PermissionCode.posAccess,
+                    ) ||
+                    PermissionGuard.hasPermission(
+                      user,
+                      PermissionCode.reportsView,
+                    )) ...[
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: const Text('Riwayat Invoice Penjualan'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/invoices'),
+                  ),
+                ],
+                if (PermissionGuard.hasPermission(
                   user,
                   PermissionCode.customersManage,
-                ))
+                )) ...[
+                  const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.people_outline),
                     title: const Text('Data Pelanggan'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/customers'),
                   ),
+                ],
                 if (PermissionGuard.hasPermission(
                   user,
                   PermissionCode.suppliersManage,

@@ -25,6 +25,12 @@ class Sales extends Table {
   IntColumn get changeAmount => integer().withDefault(const Constant(0))();
   TextColumn get notes => text().withDefault(const Constant(''))();
   IntColumn get completedAt => integer().nullable()();
+  IntColumn get invoiceGeneratedAt => integer().nullable()();
+  TextColumn get invoiceStatus => text().withDefault(const Constant('paid'))();
+  TextColumn get storeSnapshotJson => text().nullable()();
+  TextColumn get paymentInfoSnapshotJson => text().nullable()();
+  TextColumn get customerSnapshotJson => text().nullable()();
+  TextColumn get cashierNameSnapshot => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();

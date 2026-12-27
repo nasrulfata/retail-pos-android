@@ -10,6 +10,8 @@ import 'package:retail_pos/core/utils/formatters.dart';
 import 'package:retail_pos/features/auth/presentation/providers/auth_provider.dart';
 import 'package:retail_pos/features/cash_shift/presentation/providers/cash_shift_provider.dart';
 import 'package:retail_pos/features/customers/presentation/providers/partners_providers.dart';
+import 'package:retail_pos/features/invoices/presentation/pages/invoice_preview_page.dart';
+import 'package:retail_pos/features/invoices/presentation/providers/invoice_provider.dart';
 import 'package:retail_pos/features/pos/domain/entities/pos_entities.dart';
 import 'package:retail_pos/features/pos/presentation/providers/pos_provider.dart';
 import 'package:retail_pos/features/pos/presentation/widgets/payment_dialog.dart';
@@ -129,6 +131,7 @@ class _PosPageState extends ConsumerState<PosPage> {
             shiftId: activeShift.id,
             payments: payments,
           );
+      ref.invalidate(invoiceHistoryProvider);
       if (!mounted) return;
 
       await showDialog<void>(
@@ -149,6 +152,18 @@ class _PosPageState extends ConsumerState<PosPage> {
             ],
           ),
           actions: [
+            TextButton.icon(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => InvoicePreviewPage(saleId: sale.id),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Lihat Invoice'),
+            ),
             TextButton.icon(
               onPressed: () async {
                 final res =
@@ -245,28 +260,45 @@ class _PosPageState extends ConsumerState<PosPage> {
                     subtitle: Text(
                       '${CurrencyFormatter.formatIdr(s.totalAmount)} • ${DateTimeHelper.formatDateTime(s.completedAt ?? s.createdAt)}',
                     ),
-                    trailing: TextButton.icon(
-                      icon: const Icon(Icons.print_outlined),
-                      label: const Text('Reprint'),
-                      onPressed: () async {
-                        final res = await ref
-                            .read(printServiceProvider)
-                            .printSaleReceipt(
-                              sale: s,
-                              cashierName: actor?.fullName ?? 'Kasir',
-                            );
-                        if (ctx.mounted) {
-                          ScaffoldMessenger.of(ctx).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                res.success
-                                    ? 'Reprint berhasil.'
-                                    : 'Reprint gagal: ${res.errorMessage}',
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    InvoicePreviewPage(saleId: s.id),
                               ),
-                            ),
-                          );
-                        }
-                      },
+                            );
+                          },
+                          child: const Text('Invoice'),
+                        ),
+                        TextButton.icon(
+                          icon: const Icon(Icons.print_outlined),
+                          label: const Text('Reprint'),
+                          onPressed: () async {
+                            final res = await ref
+                                .read(printServiceProvider)
+                                .printSaleReceipt(
+                                  sale: s,
+                                  cashierName: actor?.fullName ?? 'Kasir',
+                                );
+                            if (ctx.mounted) {
+                              ScaffoldMessenger.of(ctx).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    res.success
+                                        ? 'Reprint berhasil.'
+                                        : 'Reprint gagal: ${res.errorMessage}',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 );

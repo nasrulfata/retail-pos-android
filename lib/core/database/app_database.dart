@@ -77,7 +77,21 @@ class AppDatabase extends _$AppDatabase {
           await _seedInitialData();
         },
         onUpgrade: (Migrator m, int from, int to) async {
-          // Future schema migrations will be added incrementally here.
+          if (from < 2) {
+            await m.addColumn(sales, sales.invoiceGeneratedAt);
+            await m.addColumn(sales, sales.invoiceStatus);
+            await m.addColumn(sales, sales.storeSnapshotJson);
+            await m.addColumn(sales, sales.paymentInfoSnapshotJson);
+            await m.addColumn(sales, sales.customerSnapshotJson);
+            await m.addColumn(sales, sales.cashierNameSnapshot);
+            await into(schemaMigrations).insertOnConflictUpdate(
+              SchemaMigrationsCompanion.insert(
+                version: const Value(2),
+                description: 'Add invoice snapshot & status columns to sales',
+                appliedAt: DateTimeHelper.nowMillis(),
+              ),
+            );
+          }
         },
       );
 
@@ -88,8 +102,8 @@ class AppDatabase extends _$AppDatabase {
       // 1. Record initial schema migration
       await into(schemaMigrations).insert(
         SchemaMigrationsCompanion.insert(
-          version: const Value(1),
-          description: 'Initial Retail POS Phase 1 schema',
+          version: const Value(AppConstants.databaseSchemaVersion),
+          description: 'Initial Retail POS schema with invoice snapshots',
           appliedAt: now,
         ),
       );

@@ -14,6 +14,7 @@ import 'package:retail_pos/features/categories/presentation/pages/categories_pag
 import 'package:retail_pos/features/customers/presentation/pages/customers_page.dart';
 import 'package:retail_pos/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:retail_pos/features/inventory/presentation/pages/inventory_page.dart';
+import 'package:retail_pos/features/invoices/presentation/pages/invoice_history_page.dart';
 import 'package:retail_pos/features/pos/presentation/pages/pos_page.dart';
 import 'package:retail_pos/features/printer/presentation/pages/printer_settings_page.dart';
 import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
@@ -60,6 +61,17 @@ final routerProvider = Provider<GoRouter>((ref) {
               !PermissionGuard.hasPermission(
                 authState.currentUser,
                 PermissionCode.posAccess,
+              )) {
+            return '/dashboard';
+          }
+          if (location == '/invoices' &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.posAccess,
+              ) &&
+              !PermissionGuard.hasPermission(
+                authState.currentUser,
+                PermissionCode.reportsView,
               )) {
             return '/dashboard';
           }
@@ -200,6 +212,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/pos',
             builder: (context, state) => const PosPage(),
+          ),
+          GoRoute(
+            path: '/invoices',
+            builder: (context, state) => const InvoiceHistoryPage(),
           ),
           GoRoute(
             path: '/shift',
