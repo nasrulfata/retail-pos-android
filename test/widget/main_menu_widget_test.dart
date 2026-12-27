@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('MainMenuPage renders store info, notifications, shift card, and Menu Utama grid',
       (tester) async {
-    final owner = UserEntity(
+    const owner = UserEntity(
       id: 'u1',
       fullName: 'Budi Owner',
       username: 'owner',
@@ -26,10 +26,11 @@ void main() {
       roleCode: RoleCode.owner,
       roleName: 'Owner',
       isActive: true,
-      permissions: const {
+      hasPin: true,
+      permissions: {
         PermissionCode.posAccess,
         PermissionCode.productsView,
-        PermissionCode.categoriesManage,
+        PermissionCode.productsManage,
         PermissionCode.inventoryView,
         PermissionCode.customersManage,
         PermissionCode.suppliersManage,
@@ -42,7 +43,6 @@ void main() {
         PermissionCode.backupRestore,
         PermissionCode.shiftManageOwn,
       },
-      createdAt: DateTime(2026),
     );
 
     await tester.pumpWidget(
@@ -53,7 +53,6 @@ void main() {
           ),
           storeSettingsProvider.overrideWith(
             (ref) async => const StoreSettingsEntity(
-              id: AppConstants.defaultStoreId,
               storeName: 'Toko KasGo Jaya',
               address: 'Jl. Merdeka No. 10',
               phone: '08123456789',
@@ -62,6 +61,8 @@ void main() {
               taxPercent: 0,
               allowNegativeStock: false,
               autoLockMinutes: 15,
+              bankAccountInfo: '',
+              qrisLabel: '',
               autoBackupEnabled: false,
             ),
           ),

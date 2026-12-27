@@ -171,7 +171,7 @@ class LocalPosRepository implements PosRepository {
           .getSingleOrNull();
       if (qrisRow != null) {
         qrisLabel = qrisRow.merchantName;
-        qrisNote = qrisRow.note;
+        qrisNote = qrisRow.description;
         qrisImagePath = qrisRow.imagePath ?? '';
       }
 

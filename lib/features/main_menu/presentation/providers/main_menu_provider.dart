@@ -43,9 +43,8 @@ final mainMenuOverviewProvider = FutureProvider<MainMenuOverview>((ref) async {
   final expenseRows = await (db.select(db.expenses)
         ..where(
           (e) =>
-              e.deletedAt.isNull() &
-              e.expenseDate.isBiggerOrEqualValue(startEpoch) &
-              e.expenseDate.isSmallerOrEqualValue(endEpoch),
+              e.spentAt.isBiggerOrEqualValue(startEpoch) &
+              e.spentAt.isSmallerOrEqualValue(endEpoch),
         ))
       .get();
   final expenseTotal = expenseRows.fold<int>(0, (sum, r) => sum + r.amount);
@@ -63,8 +62,8 @@ final mainMenuOverviewProvider = FutureProvider<MainMenuOverview>((ref) async {
       .getSingleOrNull();
 
   return MainMenuOverview(
-    todaySales: summary.todaySales,
-    todayTransactions: summary.todayTransactions,
+    todaySales: summary.totalRevenue,
+    todayTransactions: summary.transactionCount,
     lowStockCount: summary.lowStockCount,
     todayExpenses: cashOutTotal + expenseTotal,
     heldSalesCount: heldRows.length,

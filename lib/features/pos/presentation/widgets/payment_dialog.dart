@@ -329,9 +329,9 @@ class _PaymentDialogState extends ConsumerState<PaymentDialog> {
                           activeQris.merchantName,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        if (activeQris.note.isNotEmpty)
+                        if (activeQris.description.isNotEmpty)
                           Text(
-                            activeQris.note,
+                            activeQris.description,
                             style: theme.textTheme.bodySmall,
                           ),
                         if ((activeQris.imagePath ?? '').isNotEmpty &&

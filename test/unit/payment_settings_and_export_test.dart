@@ -8,14 +8,19 @@ import 'package:retail_pos/core/constants/app_constants.dart';
 import 'package:retail_pos/core/database/app_database.dart';
 import 'package:retail_pos/core/errors/app_failure.dart';
 import 'package:retail_pos/core/services/audit_log_service.dart';
+import 'package:retail_pos/core/services/device_id_service.dart';
 import 'package:retail_pos/features/auth/domain/entities/user_entity.dart';
 import 'package:retail_pos/features/pos/domain/entities/pos_entities.dart';
 import 'package:retail_pos/features/printer/infrastructure/esc_pos_generator.dart';
 import 'package:retail_pos/features/reports/domain/entities/report_entities.dart';
 import 'package:retail_pos/features/reports/infrastructure/report_export_service.dart';
 import 'package:retail_pos/features/settings/data/repositories/local_payment_settings_repository.dart';
-import 'package:retail_pos/features/settings/domain/entities/payment_settings_entities.dart';
 import 'package:retail_pos/shared/models/date_filter.dart';
+
+class _FakeDeviceIdService implements DeviceIdService {
+  @override
+  Future<String> getOrCreateDeviceId() async => 'test-device-id';
+}
 
 void main() {
   late AppDatabase db;
@@ -30,10 +35,13 @@ void main() {
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customSelect('SELECT 1').get();
-    final audit = AuditLogService(db);
+    final audit = AuditLogService(
+      db: db,
+      deviceIdService: _FakeDeviceIdService(),
+    );
     paymentRepo = LocalPaymentSettingsRepository(db: db, auditLogService: audit);
 
-    ownerActor = UserEntity(
+    ownerActor = const UserEntity(
       id: 'owner-1',
       fullName: 'Owner Toko',
       username: 'owner',
@@ -41,10 +49,10 @@ void main() {
       roleCode: RoleCode.owner,
       roleName: 'Owner',
       isActive: true,
-      permissions: const {PermissionCode.settingsManage},
-      createdAt: DateTime(2026),
+      hasPin: true,
+      permissions: {PermissionCode.settingsManage},
     );
-    cashierActor = UserEntity(
+    cashierActor = const UserEntity(
       id: 'cashier-1',
       fullName: 'Kasir Satu',
       username: 'kasir1',
@@ -52,8 +60,8 @@ void main() {
       roleCode: RoleCode.cashier,
       roleName: 'Cashier',
       isActive: true,
-      permissions: const {PermissionCode.posAccess},
-      createdAt: DateTime(2026),
+      hasPin: true,
+      permissions: {PermissionCode.posAccess},
     );
   });
 
@@ -68,57 +76,44 @@ void main() {
     expect(initialMethods.any((m) => m.code == 'qris'), isTrue);
 
     await expectLater(
-      () => paymentRepo.togglePaymentMethod(
+      () => paymentRepo.setPaymentMethodActive(
         actor: cashierActor,
-        id: initialMethods.first.id,
+        methodId: initialMethods.first.id,
         isActive: false,
       ),
-      throwsA(isA<AuthorizationFailure>()),
+      throwsA(isA<PermissionDeniedFailure>()),
     );
 
-    await paymentRepo.saveBankAccount(
+    final b1 = await paymentRepo.saveBankAccount(
       actor: ownerActor,
-      account: BankAccountEntity(
-        id: 'bank-1',
-        bankName: 'BCA',
-        accountHolder: 'Toko Maju',
-        accountNumber: '1234567890',
-        isActive: true,
-        isDefault: true,
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-      ),
+      bankName: 'BCA',
+      accountHolder: 'Toko Maju',
+      accountNumber: '1234567890',
+      isActive: true,
+      isDefault: true,
     );
 
-    await paymentRepo.saveBankAccount(
+    final b2 = await paymentRepo.saveBankAccount(
       actor: ownerActor,
-      account: BankAccountEntity(
-        id: 'bank-2',
-        bankName: 'BRI',
-        accountHolder: 'Toko Maju',
-        accountNumber: '9876543210',
-        isActive: true,
-        isDefault: true,
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-      ),
+      bankName: 'BRI',
+      accountHolder: 'Toko Maju',
+      accountNumber: '9876543210',
+      isActive: true,
+      isDefault: true,
     );
 
     final banks = await paymentRepo.getBankAccounts();
     expect(banks.length, 2);
-    expect(banks.where((b) => b.isDefault).single.id, 'bank-2');
+    expect(b1.bankName, 'BCA');
+    expect(banks.where((b) => b.isDefault).single.id, b2.id);
 
     await paymentRepo.saveQrisConfig(
       actor: ownerActor,
-      qris: QrisConfigEntity(
-        id: 'qris-1',
-        merchantName: 'Toko Maju QRIS',
-        note: 'Scan sebelum bayar',
-        isActive: true,
-        isDefault: true,
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-      ),
+      merchantName: 'Toko Maju QRIS',
+      ownerName: 'Owner Toko',
+      description: 'Scan sebelum bayar',
+      isActive: true,
+      isDefault: true,
     );
 
     final qrisList = await paymentRepo.getQrisConfigs();
@@ -127,7 +122,7 @@ void main() {
 
     await paymentRepo.setShowPaymentInfoOnReceipt(
       actor: ownerActor,
-      enabled: true,
+      show: true,
     );
     expect(await paymentRepo.getShowPaymentInfoOnReceipt(), isTrue);
   });
@@ -150,8 +145,10 @@ void main() {
       totalPurchases: 100000,
       totalCashIn: 50000,
       totalCashOut: 20000,
+      dailySales: const [],
+      unsoldProducts: const [],
       topSellingProducts: const [
-        TopSellingProductReport(
+        ProductSalesReportItem(
           productId: 'p1',
           sku: 'SKU01',
           productName: 'Kopi Susu',
@@ -162,7 +159,7 @@ void main() {
         ),
       ],
       cashierPerformance: const [
-        CashierPerformanceReport(
+        CashierPerformanceItem(
           cashierId: 'c1',
           cashierName: 'Kasir 1',
           transactionCount: 3,
