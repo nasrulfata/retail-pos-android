@@ -86,7 +86,11 @@ void main() {
     expect(find.text('INVOICE'), findsOneWidget);
     expect(find.text('INV/2026/12/000001'), findsOneWidget);
     expect(find.text('Toko Retail Sejahtera'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Download PDF'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Download PDF'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Download PDF'), findsOneWidget);
     expect(find.text('Bagikan Invoice'), findsOneWidget);
   });
