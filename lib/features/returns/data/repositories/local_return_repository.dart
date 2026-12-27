@@ -353,17 +353,6 @@ class LocalReturnRepository implements ReturnRepository {
         }
       }
 
-      // Update invoice_status on sales based on remaining unreturned qty
-      final updatedReturnable = await getReturnableItemsForSale(saleId);
-      final allReturned = updatedReturnable.every((r) => r.remainingQty <= 0);
-      await (_db.update(_db.sales)..where((s) => s.id.equals(saleId))).write(
-        SalesCompanion(
-          invoiceStatus:
-              Value(allReturned ? 'returned_full' : 'returned_partial'),
-          updatedAt: Value(now),
-        ),
-      );
-
       await _auditLogService.log(
         userId: actor.id,
         action: 'VOID_SALE',

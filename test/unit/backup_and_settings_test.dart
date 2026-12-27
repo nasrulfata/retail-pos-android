@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:retail_pos/core/constants/app_constants.dart';
 import 'package:retail_pos/core/database/app_database.dart';
 import 'package:retail_pos/core/errors/app_failure.dart';
 import 'package:retail_pos/core/security/secure_storage_service.dart';
@@ -140,7 +141,7 @@ void main() {
       () async {
     final backup = await backupService.createBackup(actor: owner);
     expect(File(backup.filePath).existsSync(), isTrue);
-    expect(backup.metadata.schemaVersion, 1);
+    expect(backup.metadata.schemaVersion, AppConstants.databaseSchemaVersion);
 
     // Valid backup passes validation
     final meta = await backupService.validateBackupFile(backup.filePath);
