@@ -132,9 +132,9 @@ class ResponsiveShell extends ConsumerWidget {
   ];
 
   static const Set<String> _mobilePrimaryRoutes = {
+    '/menu',
     '/dashboard',
     '/pos',
-    '/shift',
     '/products',
     '/account',
   };
