@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -35,6 +36,19 @@ void main() {
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customSelect('SELECT 1').get();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.into(db.users).insert(
+          UsersCompanion.insert(
+            id: 'owner-1',
+            username: 'owner',
+            fullName: 'Owner Toko',
+            passwordHash: 'hash',
+            roleId: 'role-owner',
+            isActive: const Value(true),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
     final audit = AuditLogService(
       db: db,
       deviceIdService: _FakeDeviceIdService(),
