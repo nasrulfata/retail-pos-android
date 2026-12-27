@@ -50,6 +50,7 @@ class PrintService {
     required SaleEntity sale,
     required String cashierName,
     PrinterDeviceEntity? printer,
+    List<String> paymentInfoLines = const [],
   }) async {
     final targetPrinter = printer ?? await _repo.getDefaultPrinter();
     final store = await _repo.getStoreReceiptInfo();
@@ -59,6 +60,7 @@ class PrintService {
       cashierName: cashierName,
       paperWidth: targetPrinter?.paperWidth ?? 58,
       autoCut: targetPrinter?.autoCut ?? true,
+      paymentInfoLines: paymentInfoLines,
     );
 
     return _executePrint(

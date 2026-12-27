@@ -155,9 +155,16 @@ class AccountPage extends ConsumerWidget {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.store_outlined),
-                    title: const Text('Pengaturan Toko & Pembayaran'),
+                    title: const Text('Pengaturan Toko'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/settings'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.account_balance_wallet_outlined),
+                    title: const Text('Pengaturan Pembayaran (Bank & QRIS)'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/settings/payments'),
                   ),
                 ],
                 if (PermissionGuard.hasPermission(

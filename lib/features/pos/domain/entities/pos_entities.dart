@@ -96,14 +96,24 @@ class PaymentEntry extends Equatable {
     required this.method,
     required this.amount,
     this.referenceNo = '',
+    this.bankAccountId,
+    this.qrisConfigId,
   });
 
   final PaymentMethod method;
   final int amount;
   final String referenceNo;
+  final String? bankAccountId;
+  final String? qrisConfigId;
 
   @override
-  List<Object?> get props => [method, amount, referenceNo];
+  List<Object?> get props => [
+        method,
+        amount,
+        referenceNo,
+        bankAccountId,
+        qrisConfigId,
+      ];
 }
 
 class PosTotals extends Equatable {

@@ -53,6 +53,7 @@ class EscPosGenerator {
     required String cashierName,
     int paperWidth = 58,
     bool autoCut = true,
+    List<String> paymentInfoLines = const [],
   }) {
     final width = paperWidth >= 80 ? 48 : 32;
     final buf = <int>[];
@@ -136,6 +137,14 @@ class EscPosGenerator {
       writePair(p.method.label, formatRupiahAmount(p.amount));
     }
     writePair('Kembalian', formatRupiahAmount(sale.changeAmount));
+    if (paymentInfoLines.isNotEmpty) {
+      writeDivider();
+      for (final infoLine in paymentInfoLines) {
+        if (infoLine.trim().isNotEmpty) {
+          writeLeft(infoLine.trim());
+        }
+      }
+    }
     writeDivider();
 
     for (final footerLine in store.footer.split('\n')) {

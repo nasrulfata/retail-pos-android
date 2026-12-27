@@ -19,6 +19,7 @@ import 'package:retail_pos/features/printer/presentation/providers/printer_provi
 import 'package:retail_pos/features/products/domain/entities/product_entity.dart';
 import 'package:retail_pos/features/products/presentation/providers/products_provider.dart';
 import 'package:retail_pos/features/products/presentation/widgets/barcode_scanner_sheet.dart';
+import 'package:retail_pos/features/settings/presentation/providers/payment_settings_provider.dart';
 import 'package:retail_pos/shared/widgets/state_views.dart';
 
 class PosPage extends ConsumerStatefulWidget {
@@ -166,10 +167,45 @@ class _PosPageState extends ConsumerState<PosPage> {
             ),
             TextButton.icon(
               onPressed: () async {
+                final showPaymentInfo = await ref
+                    .read(paymentSettingsRepositoryProvider)
+                    .getShowPaymentInfoOnReceipt();
+                final paymentLines = <String>[];
+                if (showPaymentInfo) {
+                  for (final p in sale.payments) {
+                    if (p.method == PaymentMethod.transfer) {
+                      final banks =
+                          await ref.read(activeBankAccountsProvider.future);
+                      final bank = banks
+                              .where((b) => b.id == p.bankAccountId)
+                              .firstOrNull ??
+                          banks.where((b) => b.isDefault).firstOrNull ??
+                          banks.firstOrNull;
+                      if (bank != null) {
+                        paymentLines.add(
+                          'Transfer: ${bank.bankName} ${bank.accountNumber}',
+                        );
+                        paymentLines.add('a.n. ${bank.accountHolder}');
+                      }
+                    } else if (p.method == PaymentMethod.qris) {
+                      final qrisList =
+                          await ref.read(activeQrisConfigsProvider.future);
+                      final qris = qrisList
+                              .where((q) => q.id == p.qrisConfigId)
+                              .firstOrNull ??
+                          qrisList.where((q) => q.isDefault).firstOrNull ??
+                          qrisList.firstOrNull;
+                      if (qris != null) {
+                        paymentLines.add('QRIS: ${qris.merchantName}');
+                      }
+                    }
+                  }
+                }
                 final res =
                     await ref.read(printServiceProvider).printSaleReceipt(
                           sale: sale,
                           cashierName: actor.fullName,
+                          paymentInfoLines: paymentLines,
                         );
                 if (ctx.mounted) {
                   ScaffoldMessenger.of(ctx).showSnackBar(

@@ -15,6 +15,7 @@ import 'package:retail_pos/features/customers/presentation/pages/customers_page.
 import 'package:retail_pos/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:retail_pos/features/inventory/presentation/pages/inventory_page.dart';
 import 'package:retail_pos/features/invoices/presentation/pages/invoice_history_page.dart';
+import 'package:retail_pos/features/main_menu/presentation/pages/main_menu_page.dart';
 import 'package:retail_pos/features/pos/presentation/pages/pos_page.dart';
 import 'package:retail_pos/features/printer/presentation/pages/printer_settings_page.dart';
 import 'package:retail_pos/features/products/presentation/pages/products_page.dart';
@@ -22,6 +23,7 @@ import 'package:retail_pos/features/purchases/presentation/pages/purchases_page.
 import 'package:retail_pos/features/reports/presentation/pages/reports_page.dart';
 import 'package:retail_pos/features/returns/presentation/pages/returns_page.dart';
 import 'package:retail_pos/features/settings/presentation/pages/audit_logs_page.dart';
+import 'package:retail_pos/features/settings/presentation/pages/payment_settings_page.dart';
 import 'package:retail_pos/features/settings/presentation/pages/store_settings_page.dart';
 import 'package:retail_pos/features/suppliers/presentation/pages/suppliers_page.dart';
 import 'package:retail_pos/features/units/presentation/pages/units_page.dart';
@@ -55,7 +57,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               location == '/setup' ||
               location == '/login' ||
               location == '/lock') {
-            return '/dashboard';
+            return '/menu';
           }
           if (location == '/pos' &&
               !PermissionGuard.hasPermission(
@@ -121,12 +123,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               )) {
             return '/dashboard';
           }
-          if (location == '/settings' &&
+          if ((location == '/settings' || location == '/settings/payments') &&
               !PermissionGuard.hasPermission(
                 authState.currentUser,
                 PermissionCode.settingsManage,
               )) {
-            return '/dashboard';
+            return '/menu';
           }
           if (location == '/backup' &&
               !PermissionGuard.hasPermission(
@@ -206,6 +208,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
         routes: [
           GoRoute(
+            path: '/menu',
+            builder: (context, state) => const MainMenuPage(),
+          ),
+          GoRoute(
             path: '/dashboard',
             builder: (context, state) => const DashboardPage(),
           ),
@@ -264,6 +270,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const StoreSettingsPage(),
+          ),
+          GoRoute(
+            path: '/settings/payments',
+            builder: (context, state) => const PaymentSettingsPage(),
           ),
           GoRoute(
             path: '/backup',

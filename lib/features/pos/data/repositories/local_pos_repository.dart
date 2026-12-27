@@ -119,15 +119,69 @@ class LocalPosRepository implements PosRepository {
             storeSetting?.receiptFooter ?? 'Terima kasih\nSelamat berbelanja',
       });
 
+      String bankName = appMap['payment_bank_name'] ?? '';
+      String bankHolder = appMap['payment_bank_holder'] ?? '';
+      String bankNumber = (appMap['payment_bank_number'] ?? '').isNotEmpty
+          ? appMap['payment_bank_number']!
+          : (appMap['payment_bank_account'] ?? '');
+      String qrisLabel = appMap['payment_qris_label'] ?? '';
+      String qrisNote = appMap['payment_qris_note'] ?? '';
+      String qrisImagePath = appMap['payment_qris_image_path'] ?? '';
+
+      String? chosenBankId;
+      String? chosenQrisId;
+      for (final p in payments) {
+        if (p.bankAccountId != null && chosenBankId == null) {
+          chosenBankId = p.bankAccountId;
+        }
+        if (p.qrisConfigId != null && chosenQrisId == null) {
+          chosenQrisId = p.qrisConfigId;
+        }
+      }
+
+      PaymentBankAccountRow? bankRow;
+      if (chosenBankId != null) {
+        bankRow = await (_db.select(_db.paymentBankAccounts)
+              ..where((b) => b.id.equals(chosenBankId!)))
+            .getSingleOrNull();
+      }
+      bankRow ??= await (_db.select(_db.paymentBankAccounts)
+            ..where(
+              (b) => b.isActive.equals(true) & b.isDefault.equals(true),
+            )
+            ..limit(1))
+          .getSingleOrNull();
+      if (bankRow != null) {
+        bankName = bankRow.bankName;
+        bankHolder = bankRow.accountHolder;
+        bankNumber = bankRow.accountNumber;
+      }
+
+      PaymentQrisRow? qrisRow;
+      if (chosenQrisId != null) {
+        qrisRow = await (_db.select(_db.paymentQrisConfigs)
+              ..where((q) => q.id.equals(chosenQrisId!)))
+            .getSingleOrNull();
+      }
+      qrisRow ??= await (_db.select(_db.paymentQrisConfigs)
+            ..where(
+              (q) => q.isActive.equals(true) & q.isDefault.equals(true),
+            )
+            ..limit(1))
+          .getSingleOrNull();
+      if (qrisRow != null) {
+        qrisLabel = qrisRow.merchantName;
+        qrisNote = qrisRow.note;
+        qrisImagePath = qrisRow.imagePath ?? '';
+      }
+
       final paymentInfoSnapshot = jsonEncode({
-        'bank_name': appMap['payment_bank_name'] ?? '',
-        'bank_holder': appMap['payment_bank_holder'] ?? '',
-        'bank_number': (appMap['payment_bank_number'] ?? '').isNotEmpty
-            ? appMap['payment_bank_number']!
-            : (appMap['payment_bank_account'] ?? ''),
-        'qris_label': appMap['payment_qris_label'] ?? '',
-        'qris_note': appMap['payment_qris_note'] ?? '',
-        'qris_image_path': appMap['payment_qris_image_path'] ?? '',
+        'bank_name': bankName,
+        'bank_holder': bankHolder,
+        'bank_number': bankNumber,
+        'qris_label': qrisLabel,
+        'qris_note': qrisNote,
+        'qris_image_path': qrisImagePath,
       });
 
       CustomerRow? customerRow;

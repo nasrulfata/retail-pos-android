@@ -11,5 +11,9 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             ThermalPrinterHandler.CHANNEL
         ).setMethodCallHandler(ThermalPrinterHandler(this))
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            FileExportHandler.CHANNEL
+        ).setMethodCallHandler(FileExportHandler(this))
     }
 }

@@ -35,6 +35,12 @@ class ResponsiveShell extends ConsumerWidget {
 
   static const List<NavDestinationItem> _allDestinations = [
     NavDestinationItem(
+      label: 'Menu',
+      icon: Icons.apps_outlined,
+      selectedIcon: Icons.apps,
+      route: '/menu',
+    ),
+    NavDestinationItem(
       label: 'Dashboard',
       icon: Icons.dashboard_outlined,
       selectedIcon: Icons.dashboard,

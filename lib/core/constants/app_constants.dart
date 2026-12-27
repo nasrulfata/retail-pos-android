@@ -76,7 +76,7 @@ abstract final class PermissionCode {
 abstract final class AppConstants {
   static const String appName = 'Retail POS';
   static const String appVersion = '1.0.0';
-  static const int databaseSchemaVersion = 2;
+  static const int databaseSchemaVersion = 3;
   static const int defaultAutoLockMinutes = 15;
   static const String defaultStoreId = 'default-store';
 }

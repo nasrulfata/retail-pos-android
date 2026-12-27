@@ -55,6 +55,9 @@ part 'app_database.g.dart';
     AuditLogs,
     SyncOutbox,
     SchemaMigrations,
+    PaymentMethods,
+    PaymentBankAccounts,
+    PaymentQrisConfigs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -88,6 +91,20 @@ class AppDatabase extends _$AppDatabase {
               SchemaMigrationsCompanion.insert(
                 version: const Value(2),
                 description: 'Add invoice snapshot & status columns to sales',
+                appliedAt: DateTimeHelper.nowMillis(),
+              ),
+            );
+          }
+          if (from < 3) {
+            await m.createTable(paymentMethods);
+            await m.createTable(paymentBankAccounts);
+            await m.createTable(paymentQrisConfigs);
+            await _seedDefaultPaymentMethods(DateTimeHelper.nowMillis());
+            await into(schemaMigrations).insertOnConflictUpdate(
+              SchemaMigrationsCompanion.insert(
+                version: const Value(3),
+                description:
+                    'Add payment_methods, payment_bank_accounts, and payment_qris_configs',
                 appliedAt: DateTimeHelper.nowMillis(),
               ),
             );
@@ -248,6 +265,43 @@ class AppDatabase extends _$AppDatabase {
           createdAt: now,
           updatedAt: now,
         ),
+      );
+
+      // 7. Seed Default Payment Methods
+      await _seedDefaultPaymentMethods(now);
+    });
+  }
+
+  Future<void> _seedDefaultPaymentMethods(int now) async {
+    final defaults = [
+      ('pm-cash', 'cash', 'Tunai', 'Pembayaran uang tunai di kasir', 'payments', 1),
+      ('pm-transfer', 'transfer', 'Transfer Bank', 'Transfer ke rekening bank toko', 'account_balance', 2),
+      ('pm-qris', 'qris', 'QRIS', 'Pembayaran QRIS statis/manual', 'qr_code_2', 3),
+      ('pm-debit', 'debit', 'Kartu Debit', 'Pembayaran mesin EDC Debit', 'credit_card', 4),
+      ('pm-credit', 'credit', 'Kartu Kredit', 'Pembayaran mesin EDC Kredit', 'credit_score', 5),
+      ('pm-ewallet', 'ewallet', 'E-Wallet', 'OVO, GoPay, DANA, ShopeePay', 'account_balance_wallet', 6),
+      ('pm-other', 'other', 'Lainnya', 'Metode pembayaran lainnya', 'more_horiz', 7),
+    ];
+
+    await batch((b) {
+      b.insertAll(
+        paymentMethods,
+        defaults
+            .map(
+              (d) => PaymentMethodsCompanion.insert(
+                id: d.$1,
+                code: d.$2,
+                name: d.$3,
+                description: Value(d.$4),
+                iconName: Value(d.$5),
+                isActive: Value(d.$2 != 'other'),
+                sortOrder: Value(d.$6),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            )
+            .toList(),
+        mode: InsertMode.insertOrIgnore,
       );
     });
   }

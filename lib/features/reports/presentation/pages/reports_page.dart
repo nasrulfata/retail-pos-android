@@ -1,9 +1,8 @@
-import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:retail_pos/core/constants/app_constants.dart';
 import 'package:retail_pos/core/security/permission_guard.dart';
 import 'package:retail_pos/core/utils/formatters.dart';
@@ -11,73 +10,231 @@ import 'package:retail_pos/features/auth/presentation/providers/auth_provider.da
 import 'package:retail_pos/features/categories/presentation/providers/master_taxonomy_providers.dart';
 import 'package:retail_pos/features/printer/presentation/providers/printer_provider.dart';
 import 'package:retail_pos/features/reports/domain/entities/report_entities.dart';
+import 'package:retail_pos/features/reports/infrastructure/report_export_service.dart';
 import 'package:retail_pos/features/reports/presentation/providers/reports_provider.dart';
 import 'package:retail_pos/shared/models/date_filter.dart';
 import 'package:retail_pos/shared/widgets/state_views.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ReportsPage extends ConsumerWidget {
   const ReportsPage({super.key});
 
-  Future<void> _exportPdf(
+  Future<void> _openExportDialog(
     BuildContext context,
     WidgetRef ref,
     ComprehensiveReportEntity report,
     bool includeProfit,
   ) async {
+    var selectedKind = ReportExportKind.penjualan;
+    var selectedFormat = ReportExportFormat.xlsx;
+    var useCustomFolder = false;
+
+    final kinds = ReportExportKind.values
+        .where((k) => includeProfit || k != ReportExportKind.keuntungan)
+        .toList();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Export Laporan'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DropdownButtonFormField<ReportExportKind>(
+                  initialValue: selectedKind,
+                  decoration: const InputDecoration(
+                    labelText: 'Jenis Laporan',
+                    isDense: true,
+                  ),
+                  items: kinds
+                      .map(
+                        (k) => DropdownMenuItem(
+                          value: k,
+                          child: Text(k.title),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => selectedKind = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<ReportExportFormat>(
+                  initialValue: selectedFormat,
+                  decoration: const InputDecoration(
+                    labelText: 'Format File',
+                    isDense: true,
+                  ),
+                  items: ReportExportFormat.values
+                      .map(
+                        (f) => DropdownMenuItem(
+                          value: f,
+                          child: Text(f.label),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => selectedFormat = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                SwitchListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Pilih Folder Sendiri (SAF)'),
+                  subtitle: Text(
+                    useCustomFolder
+                        ? 'Pilih folder penyimpanan secara manual'
+                        : 'Otomatis simpan ke Download/RetailPOS',
+                  ),
+                  value: useCustomFolder,
+                  onChanged: (v) => setState(() => useCustomFolder = v),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Batal'),
+            ),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              icon: const Icon(Icons.download),
+              label: const Text('Export Sekarang'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    await _runExport(
+      context: context,
+      ref: ref,
+      report: report,
+      includeProfit: includeProfit,
+      kind: selectedKind,
+      format: selectedFormat,
+      pickFolder: useCustomFolder,
+    );
+  }
+
+  Future<void> _runExport({
+    required BuildContext context,
+    required WidgetRef ref,
+    required ComprehensiveReportEntity report,
+    required bool includeProfit,
+    required ReportExportKind kind,
+    required ReportExportFormat format,
+    required bool pickFolder,
+  }) async {
     try {
+      String? customDir;
+      if (pickFolder) {
+        customDir = await FilePicker.platform.getDirectoryPath(
+          dialogTitle: 'Pilih Folder Penyimpanan Laporan',
+        );
+        if (customDir == null) return;
+      }
+
+      final exportService = ref.read(reportExportServiceProvider);
       final store =
           await ref.read(printerRepositoryProvider).getStoreReceiptInfo();
-      final bytes = await ref.read(reportExportServiceProvider).exportToPdfBytes(
+
+      late final Uint8List bytes;
+      switch (format) {
+        case ReportExportFormat.pdf:
+          bytes = await exportService.exportToPdfBytes(
             storeName: store.storeName,
             report: report,
             includeProfit: includeProfit,
+            kind: kind,
           );
-      final dir = await getApplicationDocumentsDirectory();
-      final outPath = p.join(
-        dir.path,
-        'laporan_retail_pos_${DateTime.now().millisecondsSinceEpoch}.pdf',
-      );
-      await File(outPath).writeAsBytes(bytes);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('PDF tersimpan: $outPath')),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal export PDF: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> _exportExcel(
-    BuildContext context,
-    WidgetRef ref,
-    ComprehensiveReportEntity report,
-    bool includeProfit,
-  ) async {
-    try {
-      final bytes = ref.read(reportExportServiceProvider).exportToExcelBytes(
+        case ReportExportFormat.xlsx:
+          bytes = exportService.exportToExcelBytes(
             report: report,
             includeProfit: includeProfit,
+            kind: kind,
           );
-      final dir = await getApplicationDocumentsDirectory();
-      final outPath = p.join(
-        dir.path,
-        'laporan_retail_pos_${DateTime.now().millisecondsSinceEpoch}.xlsx',
-      );
-      await File(outPath).writeAsBytes(bytes);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Excel tersimpan: $outPath')),
-        );
+        case ReportExportFormat.csv:
+          bytes = exportService.exportToCsvBytes(
+            report: report,
+            includeProfit: includeProfit,
+            kind: kind,
+          );
       }
+
+      final fileName = exportService.buildExportFileName(
+        kind: kind,
+        format: format,
+      );
+      final saved = await exportService.saveExportFile(
+        fileName: fileName,
+        mimeType: format.mimeType,
+        bytes: bytes,
+        customDirectoryPath: customDir,
+      );
+
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Export Berhasil'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('File: ${saved.fileName}'),
+              const SizedBox(height: 6),
+              Text('Lokasi: ${saved.displayPath}'),
+              const SizedBox(height: 6),
+              Text(
+                'Ukuran: ${(saved.fileSizeBytes / 1024).toStringAsFixed(1)} KB',
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _runExport(
+                  context: context,
+                  ref: ref,
+                  report: report,
+                  includeProfit: includeProfit,
+                  kind: kind,
+                  format: format,
+                  pickFolder: pickFolder,
+                );
+              },
+              child: const Text('Export Ulang'),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                await Share.shareXFiles(
+                  [XFile(saved.shareFilePath, mimeType: format.mimeType)],
+                  subject: saved.fileName,
+                );
+              },
+              icon: const Icon(Icons.share),
+              label: const Text('Bagikan'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Tutup'),
+            ),
+          ],
+        ),
+      );
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal export Excel: $e')),
+          SnackBar(content: Text('Gagal export laporan: $e')),
         );
       }
     }
@@ -100,17 +257,33 @@ class ReportsPage extends ConsumerWidget {
             IconButton(
               tooltip: 'Export PDF',
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              onPressed: () => _exportPdf(
-                context,
-                ref,
-                reportAsync.valueOrNull!,
-                canViewProfit,
+              onPressed: () => _runExport(
+                context: context,
+                ref: ref,
+                report: reportAsync.valueOrNull!,
+                includeProfit: canViewProfit,
+                kind: ReportExportKind.penjualan,
+                format: ReportExportFormat.pdf,
+                pickFolder: false,
               ),
             ),
             IconButton(
               tooltip: 'Export Excel',
               icon: const Icon(Icons.table_view_outlined),
-              onPressed: () => _exportExcel(
+              onPressed: () => _runExport(
+                context: context,
+                ref: ref,
+                report: reportAsync.valueOrNull!,
+                includeProfit: canViewProfit,
+                kind: ReportExportKind.penjualan,
+                format: ReportExportFormat.xlsx,
+                pickFolder: false,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Export Lengkap (PDF/Excel/CSV)',
+              icon: const Icon(Icons.download_for_offline_outlined),
+              onPressed: () => _openExportDialog(
                 context,
                 ref,
                 reportAsync.valueOrNull!,

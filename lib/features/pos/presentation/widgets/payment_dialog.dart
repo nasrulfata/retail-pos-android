@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:retail_pos/core/utils/formatters.dart';
 import 'package:retail_pos/features/pos/domain/entities/pos_entities.dart';
+import 'package:retail_pos/features/settings/domain/entities/payment_settings_entities.dart';
+import 'package:retail_pos/features/settings/presentation/providers/payment_settings_provider.dart';
 
-class PaymentDialog extends StatefulWidget {
+class PaymentDialog extends ConsumerStatefulWidget {
   const PaymentDialog({
     super.key,
     required this.grandTotal,
@@ -12,15 +17,17 @@ class PaymentDialog extends StatefulWidget {
   final int grandTotal;
 
   @override
-  State<PaymentDialog> createState() => _PaymentDialogState();
+  ConsumerState<PaymentDialog> createState() => _PaymentDialogState();
 }
 
-class _PaymentDialogState extends State<PaymentDialog> {
+class _PaymentDialogState extends ConsumerState<PaymentDialog> {
   final List<_PaymentDraft> _entries = [];
   PaymentMethod _selectedMethod = PaymentMethod.cash;
   late final TextEditingController _amountCtrl;
   final TextEditingController _refCtrl = TextEditingController();
   bool _isSplitMode = false;
+  String? _selectedBankId;
+  String? _selectedQrisId;
 
   @override
   void initState() {
@@ -59,6 +66,10 @@ class _PaymentDialogState extends State<PaymentDialog> {
           method: _selectedMethod,
           amount: amount,
           referenceNo: _refCtrl.text.trim(),
+          bankAccountId:
+              _selectedMethod == PaymentMethod.transfer ? _selectedBankId : null,
+          qrisConfigId:
+              _selectedMethod == PaymentMethod.qris ? _selectedQrisId : null,
         ),
       );
       _refCtrl.clear();
@@ -77,6 +88,8 @@ class _PaymentDialogState extends State<PaymentDialog> {
                 method: e.method,
                 amount: e.amount,
                 referenceNo: e.referenceNo,
+                bankAccountId: e.bankAccountId,
+                qrisConfigId: e.qrisConfigId,
               ),
             )
             .toList(),
@@ -87,6 +100,10 @@ class _PaymentDialogState extends State<PaymentDialog> {
           method: _selectedMethod,
           amount: _singleAmount,
           referenceNo: _refCtrl.text.trim(),
+          bankAccountId:
+              _selectedMethod == PaymentMethod.transfer ? _selectedBankId : null,
+          qrisConfigId:
+              _selectedMethod == PaymentMethod.qris ? _selectedQrisId : null,
         ),
       ]);
     }
@@ -98,10 +115,45 @@ class _PaymentDialogState extends State<PaymentDialog> {
     final canPay = _effectivePaid >= widget.grandTotal &&
         (!_isSplitMode || _entries.isNotEmpty);
 
+    final methodsAsync = ref.watch(activePaymentMethodsProvider);
+    final banksAsync = ref.watch(activeBankAccountsProvider);
+    final qrisAsync = ref.watch(activeQrisConfigsProvider);
+
+    final availableMethods = methodsAsync.maybeWhen(
+      data: (list) {
+        final active = list
+            .map((m) => PaymentMethod.values.where((e) => e.code == m.code))
+            .expand((e) => e)
+            .toList();
+        return active.isNotEmpty ? active : PaymentMethod.values;
+      },
+      orElse: () => PaymentMethod.values,
+    );
+
+    if (!availableMethods.contains(_selectedMethod)) {
+      _selectedMethod = availableMethods.first;
+    }
+
+    final banks = banksAsync.valueOrNull ?? const <BankAccountEntity>[];
+    if (_selectedBankId == null && banks.isNotEmpty) {
+      final def = banks.where((b) => b.isDefault).firstOrNull ?? banks.first;
+      _selectedBankId = def.id;
+    }
+    final activeBank = banks.where((b) => b.id == _selectedBankId).firstOrNull;
+
+    final qrisList = qrisAsync.valueOrNull ?? const <QrisConfigEntity>[];
+    if (_selectedQrisId == null && qrisList.isNotEmpty) {
+      final def =
+          qrisList.where((q) => q.isDefault).firstOrNull ?? qrisList.first;
+      _selectedQrisId = def.id;
+    }
+    final activeQris =
+        qrisList.where((q) => q.id == _selectedQrisId).firstOrNull;
+
     return AlertDialog(
       title: const Text('Pembayaran'),
       content: SizedBox(
-        width: 420,
+        width: 440,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -110,7 +162,8 @@ class _PaymentDialogState extends State<PaymentDialog> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
+                  color:
+                      theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -165,7 +218,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: PaymentMethod.values.map((m) {
+                children: availableMethods.map((m) {
                   return ChoiceChip(
                     label: Text(m.label),
                     selected: _selectedMethod == m,
@@ -174,11 +227,137 @@ class _PaymentDialogState extends State<PaymentDialog> {
                 }).toList(),
               ),
               const SizedBox(height: 12),
+              if (_selectedMethod == PaymentMethod.transfer &&
+                  banks.isNotEmpty) ...[
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedBankId,
+                  decoration: const InputDecoration(
+                    labelText: 'Pilih Rekening Bank',
+                    isDense: true,
+                  ),
+                  items: banks
+                      .map(
+                        (b) => DropdownMenuItem(
+                          value: b.id,
+                          child: Text(
+                            '${b.bankName} - ${b.accountNumber}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setState(() => _selectedBankId = v),
+                ),
+                if (activeBank != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                activeBank.bankName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text('No. Rek: ${activeBank.accountNumber}'),
+                              Text('a.n. ${activeBank.accountHolder}'),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Salin No. Rekening',
+                          icon: const Icon(Icons.copy, size: 18),
+                          onPressed: () {
+                            Clipboard.setData(
+                              ClipboardData(text: activeBank.accountNumber),
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Nomor rekening disalin'),
+                                duration: Duration(seconds: 1),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
+              ],
+              if (_selectedMethod == PaymentMethod.qris &&
+                  qrisList.isNotEmpty) ...[
+                if (qrisList.length > 1)
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedQrisId,
+                    decoration: const InputDecoration(
+                      labelText: 'Pilih QRIS Toko',
+                      isDense: true,
+                    ),
+                    items: qrisList
+                        .map(
+                          (q) => DropdownMenuItem(
+                            value: q.id,
+                            child: Text(q.merchantName),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedQrisId = v),
+                  ),
+                if (activeQris != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          activeQris.merchantName,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        if (activeQris.note.isNotEmpty)
+                          Text(
+                            activeQris.note,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        if ((activeQris.imagePath ?? '').isNotEmpty &&
+                            File(activeQris.imagePath!).existsSync()) ...[
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              File(activeQris.imagePath!),
+                              height: 150,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 10),
+              ],
               TextField(
                 controller: _amountCtrl,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(labelText: 'Nominal Bayar (Rp)'),
+                decoration:
+                    const InputDecoration(labelText: 'Nominal Bayar (Rp)'),
                 onChanged: (_) => setState(() {}),
               ),
               if (!_isSplitMode && _selectedMethod == PaymentMethod.cash) ...[
@@ -265,9 +444,13 @@ class _PaymentDraft {
     required this.method,
     required this.amount,
     required this.referenceNo,
+    this.bankAccountId,
+    this.qrisConfigId,
   });
 
   final PaymentMethod method;
   final int amount;
   final String referenceNo;
+  final String? bankAccountId;
+  final String? qrisConfigId;
 }

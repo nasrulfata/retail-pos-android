@@ -2,6 +2,14 @@
 
 All notable changes to **Retail POS** will be documented in this file.
 
+## [1.2.0] - Main Menu, Storage Export Fix & Payment Settings (2026-12-27)
+
+### Added & Fixed
+- **Main Menu (`main_menu`)**: Added KasGo-inspired `/menu` landing page after login with live clock/date, store & user profile card, clickable system notifications (unopened shift, missing backup, low stock, held sales), cash shift status card, today's SQLite business summary, and responsive permission-filtered "Menu Utama" grid (3-column phone / 2-column tablet split).
+- **Report Export to Android Storage (`reports`, native `FileExportHandler`)**: Fixed report export so `.xlsx`, `.pdf`, and `.csv` files save directly to `Download/RetailPOS/` via Android `MediaStore` (`MethodChannel('com.retailpos/file_export')`) or user-selected SAF folder (`FilePicker.platform.getDirectoryPath()`), with file existence/size verification, recognizable filenames (`Laporan_<Jenis>_<Tanggal>.<ext>`), plus Share & Re-export actions.
+- **Payment Settings (`settings/payments`)**: Added schema v3 (`payment_methods`, `payment_bank_accounts`, `payment_qris_configs`), `PaymentSettingsPage` (toggle active methods, multi-bank CRUD, multi-QRIS CRUD with image upload & preview, and toggle for printing payment info on thermal receipts), POS `PaymentDialog` integration (active methods, bank selector + copy account number, QRIS image display), and optional thermal receipt payment info.
+- Added unit and widget tests (`payment_settings_and_export_test.dart`, `main_menu_widget_test.dart`).
+
 ## [1.1.0] - Invoice & Sales Receipt Enhancement (2026-12-27)
 
 ### Added

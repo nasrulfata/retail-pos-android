@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -330,6 +331,19 @@ class _StoreSettingsPageState extends ConsumerState<StoreSettingsPage> {
                       if (path != null) setState(() => _qrisImagePath = path);
                     },
                     child: const Text('Pilih Gambar'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.account_balance_wallet_outlined),
+                    title: const Text('Kelola Metode, Bank & QRIS'),
+                    subtitle: const Text(
+                      'Aktifkan metode, multi rekening bank & upload QRIS',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/settings/payments'),
                   ),
                 ),
                 const SizedBox(height: 12),

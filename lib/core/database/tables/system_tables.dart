@@ -110,3 +110,53 @@ class SchemaMigrations extends Table {
   @override
   Set<Column> get primaryKey => {version};
 }
+
+@DataClassName('PaymentMethodConfigRow')
+class PaymentMethods extends Table {
+  TextColumn get id => text()();
+  TextColumn get code => text().unique()();
+  TextColumn get name => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  TextColumn get iconName => text().withDefault(const Constant('payments'))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('PaymentBankAccountRow')
+class PaymentBankAccounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get bankName => text()();
+  TextColumn get accountHolder => text()();
+  TextColumn get accountNumber => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('PaymentQrisRow')
+class PaymentQrisConfigs extends Table {
+  TextColumn get id => text()();
+  TextColumn get merchantName => text()();
+  TextColumn get ownerName => text().withDefault(const Constant(''))();
+  TextColumn get imagePath => text().nullable()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
